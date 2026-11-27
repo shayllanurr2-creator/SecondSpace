@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17243d" />
+    <meta name="description" content="Marketplace barang bekas khusus mahasiswa di sekitar kampus. Barang lama, ruang baru." />
+    <title>SecondSpace — Barang lama, ruang baru</title>
+    <script src="theme.js?v=7"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=31" />
+    <link rel="stylesheet" href="form-required.css" />
+    <link rel="stylesheet" href="chat.css?v=3" />
+    <style>
+      .user-logout-form {
+        margin: 0;
+      }
+
+      .user-logout-button {
+        border: 0;
+        border-radius: 4px;
+        padding: 11px 16px;
+        background: #81233d;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+      }
+
+      .user-logout-button:hover {
+        background: #641a30;
+        transform: translateY(-1px);
+      }
+
+      #category-chips .category-chip:not(.active) {
+        background: #f1dfe4;
+        color: #81233d;
+        font-weight: 600;
+      }
+
+      #category-chips .category-chip:not(.active):hover {
+        background: #e8cbd3;
+      }
+
+      #category-chips .category-chip.active {
+        background: #81233d;
+        color: #fff;
+      }
+
+      .catalog-section .category-chip span {
+        font-weight: 700;
+      }
+
+      #view-all,
+      .hero-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 13px;
+        border: 0;
+        border-radius: 4px;
+        background: #81233d;
+        color: #fff;
+        text-decoration: none;
+        transition: background .15s, color .15s;
+      }
+
+      #view-all:hover,
+      .hero-link:hover {
+        background: #641a30;
+        color: #fff;
+      }
+
+      .catalog-section .search-panel {
+        border: 1px solid #cbd0da !important;
+      }
+
+      .catalog-section .search-field {
+        border: 0 !important;
+      }
+
+      .catalog-section .search-field {
+        min-width: 0;
+      }
+
+      .search-filter-button {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        place-items: center;
+        margin-right: 6px;
+        border: 0;
+        border-radius: 4px;
+        background: #81233d;
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .search-filter-button:hover,
+      .search-filter-button[aria-expanded="true"] {
+        background: #81233d;
+        color: #fff;
+      }
+
+      .search-filter-button .icon {
+        color: #fff !important;
+        stroke: #fff !important;
+      }
+
+      .search-filter-button:hover .icon,
+      .search-filter-button[aria-expanded="true"] .icon {
+        color: #fff !important;
+        stroke: #fff !important;
+      }
+
+      .search-filter-button:focus-visible,
+      .catalog-filter-select:focus-visible {
+        outline: 2px solid #81233d;
+        outline-offset: 2px;
+      }
+
+      .catalog-filter-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 10px;
+        padding: 16px;
+        border: 1px solid #d8dbe2;
+        border-radius: 4px;
+        background: #fff;
+      }
+
+      .catalog-filter-panel[hidden] {
+        display: none !important;
+      }
+
+      .catalog-filter-field {
+        display: grid;
+        gap: 7px;
+        color: #536078;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .catalog-filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 0 11px;
+        border: 1px solid #d8dbe2;
+        border-radius: 4px;
+        background: #fff;
+        color: #17243d;
+        font: inherit;
+      }
+
+      @media (max-width: 620px) {
+        .catalog-section .search-panel {
+          border: 0 !important;
+        }
+
+        .catalog-section .search-field {
+          flex: 1 1 0%;
+          border: 1px solid #cbd0da !important;
+        }
+
+        .search-filter-button {
+          width: 42px;
+          height: 42px;
+          margin-right: 0;
+        }
+
+        .catalog-filter-panel {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding: 13px;
+        }
+
+        body {
+          padding-bottom: 58px;
+        }
+
+        .main-nav {
+          position: fixed;
+          z-index: 25;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          height: 54px;
+          justify-content: space-around;
+          gap: 8px;
+          margin: 0;
+          padding: 0 12px;
+          border-top: 1px solid var(--line);
+          background: var(--paper);
+          box-shadow: 0 -5px 18px rgba(32, 49, 36, 0.06);
+        }
+
+        .main-nav .nav-link {
+          flex: 1;
+          padding: 12px 0;
+          text-align: center;
+        }
+
+        .user-logout-button {
+          padding: 8px 9px;
+          font-size: 10px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .topbar {
+          padding-right: 10px;
+          padding-left: 10px;
+        }
+
+        .header-actions {
+          gap: 6px;
+        }
+
+        .sell-button {
+          padding: 8px;
+        }
+
+        .sell-button span {
+          display: none;
+        }
+
+        .avatar-button {
+          width: 30px;
+          height: 30px;
+        }
+
+        .avatar-button span {
+          width: 24px;
+          height: 24px;
+        }
+
+        .user-logout-button {
+          padding: 7px 8px;
+          font-size: 9px;
+        }
+      }
+    </style>
+    <style>
+      .seller-review-action{display:inline-block;margin-left:6px;color:#81233d;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+      .seller-review-action:focus-visible{outline:2px solid #81233d;outline-offset:2px}
+    </style>
+  </head>
+  <body data-user-profile="__USER_PROFILE_JSON__">
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 10-8.8 10S3.2 14 3.2 8.8A4.6 4.6 0 0 1 12 6.5a4.6 4.6 0 0 1 8.8 2.3Z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.2A7.5 7.5 0 1 1 20 11.5Z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8L12 2Z"/></symbol>
+    </svg>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="SecondSpace beranda"><span class="brand-mark">s</span><span class="brand-name">second<span>space</span></span></a>
+      <nav class="main-nav" aria-label="Navigasi utama"><a class="nav-link active" id="explore-nav" href="#barang">Jelajahi</a><button class="nav-link" id="saved-nav">Disimpan <span class="saved-count" id="saved-count" hidden>0</span></button><a class="nav-link" id="messages-nav" href="messages.php">Pesan</a><a class="nav-link" id="profile-nav" href="profile.php" aria-current="page">Profil saya</a></nav>
+      <div class="header-actions"><div class="preference-controls" aria-label="Pengaturan bahasa"><label class="language-control" for="language-select"><svg class="icon language-globe" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><select id="language-select" aria-label="Pilih bahasa"><option value="id">ID</option><option value="en">EN</option></select></label></div><button class="sell-button" id="open-sell" aria-label="Jual barang"><svg class="icon"><use href="#i-plus"/></svg><span>Jual barang</span></button><a class="avatar-button" id="open-profile" href="profile.php" aria-label="Buka profil" title="Profil __USER_NAME__"><span>__USER_INITIAL__</span></a></div>
+      <form class="user-logout-form" hidden><input type="hidden" name="csrf_token" value="__USER_CSRF_TOKEN__" /></form>
+    </header>
+    <main id="top">
+      <section class="welcome-strip" aria-label="Marketplace mahasiswa"><div class="welcome-location"><span class="location-dot"></span><span>Marketplace mahasiswa</span></div><div class="welcome-note"><svg class="icon icon-small"><use href="#i-spark"/></svg> Transaksi langsung, lebih dekat.</div></section>
+      <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> RUANG KEDUA UNTUK BARANGMU</div><h1 id="hero-title"><span id="hero-copy-title">Barang lama,<br /><span>ruang baru.</span></span></h1><p>Temukan barang yang kamu butuhkan, atau teruskan barangmu ke mahasiswa berikutnya.</p><a class="hero-link" href="#barang">Mulai menjelajah <svg class="icon"><use href="#i-arrow"/></svg></a><div class="hero-social-proof"><div class="avatar-stack"><span>R</span><span>D</span><span>M</span></div><span><strong>1.200+</strong> barang menemukan pemilik baru</span></div></div><div class="hero-visual" role="img" aria-label="Barang pilihan mahasiswa yang siap digunakan kembali"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85" alt="Pakaian pilihan preloved tersusun rapi" /><div class="hero-caption"><span class="caption-dot"></span> Lebih dari sekadar barang bekas</div></div><div class="hero-index">01 <span>/</span> 03</div></section>
+      <section class="catalog-section" id="barang"><div class="section-heading"><div><div class="eyebrow section-eyebrow">PILIHAN DI SEKITARMU</div><h2>Temukan barang <span>berikutnya.</span></h2></div><a class="text-link" href="#product-grid" id="view-all">Lihat semua <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+        <div class="search-panel"><label class="search-field" for="search-input"><svg class="icon"><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="Cari buku, lampu meja, atau apa saja..." autocomplete="off" /></label><button class="search-filter-button" id="filter-toggle" type="button" aria-label="Tampilkan filter provinsi dan harga" aria-expanded="false" aria-controls="catalog-filter-panel"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
+        <div class="catalog-filter-panel" id="catalog-filter-panel" hidden>
+          <label class="catalog-filter-field" for="location-filter">Provinsi
+            <select class="catalog-filter-select" id="location-filter">
+              <option value="all">Semua provinsi di Indonesia</option>
+            </select>
+          </label>
+          <label class="catalog-filter-field" for="price-filter">Rentang harga
+            <select class="catalog-filter-select" id="price-filter">
+              <option value="all">Semua harga</option>
+              <option value="under-100000">&lt; Rp100.000</option>
+              <option value="100000-200000">Rp100.000–&lt; Rp200.000</option>
+              <option value="200000-500000">Rp200.000–Rp500.000</option>
+              <option value="above-500000">&gt; Rp500.000</option>
+            </select>
+          </label>
+        </div>
+        <div class="results-meta"><p id="results-label">Barang pilihan <span>di sekitar kampus</span></p><button class="clear-filters" id="clear-filters">Hapus filter</button></div><div class="product-grid" id="product-grid" aria-live="polite"></div><div class="empty-state" id="empty-state" hidden><span class="empty-mark"><svg class="icon"><use href="#i-search"/></svg></span><h3>Belum ketemu barangnya.</h3><p>Coba kata kunci atau kategori yang lain, ya.</p><button class="outline-button" id="reset-empty">Lihat semua barang</button></div><button class="load-more" id="load-more">Jelajahi barang lainnya <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </section>
+      <section class="sell-banner"><div class="banner-orbit orbit-one"></div><div class="banner-orbit orbit-two"></div><div class="banner-copy"><div class="eyebrow">SEKARANG GILIRAN BARANGMU</div><h2>Pindahan? Barangmu<br /><span>masih dicari, kok.</span></h2><p>Pasang barang gratis dan temukan mahasiswa yang membutuhkan.</p><button class="banner-button" id="banner-sell">Pasang barang pertama <svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="banner-note"><span class="note-number">01</span><span>Foto barang<br />yang jelas</span><span class="note-line"></span><span class="note-number">02</span><span>Tentukan harga<br />dan lokasi COD</span></div></section>
+      <section class="how-section" id="cara-kerja"><div><div class="eyebrow section-eyebrow">MUDAH, DEKAT, DAN LANGSUNG</div><h2>Transaksi dekat.<br /><span>Hati lebih tenang.</span></h2></div><div class="how-steps"><article><span class="step-number">01</span><h3>Temukan barangnya</h3><p>Cari barang dari mahasiswa di sekitar kampusmu.</p></article><article><span class="step-number">02</span><h3>Ngobrol dulu</h3><p>Tanya kondisi dan sepakati harga langsung dengan penjual.</p></article><article><span class="step-number">03</span><h3>COD di kampus</h3><p>Atur waktu dan tempat bertemu yang nyaman untuk kalian.</p></article></div></section>
+    </main>
+    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark">s</span><span class="brand-name">second<span>space</span></span></a><p>Barang lama, ruang baru. <span>Dibuat untuk kehidupan kampus.</span></p><a href="#barang">Kembali ke atas ↑</a></footer>
+    <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button><div id="modal-content"></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js?v=32"></script>
+  </body>
+</html>
