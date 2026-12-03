@@ -46,11 +46,11 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 
-$adminUsername = getenv('SECONDSPACE_ADMIN_USER');
-$adminPassword = getenv('SECONDSPACE_ADMIN_PASSWORD');
-$credentialsConfigured = $adminUsername !== false
+$adminUsername = getApplicationSetting('SECONDSPACE_ADMIN_USER', 'admin_username');
+$adminPassword = getApplicationSetting('SECONDSPACE_ADMIN_PASSWORD', 'admin_password');
+$credentialsConfigured = $adminUsername !== null
     && $adminUsername !== ''
-    && $adminPassword !== false
+    && $adminPassword !== null
     && strlen($adminPassword) >= 12;
 $errorMessage = '';
 
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $password = $_POST['password'] ?? '';
 
             if (!$credentialsConfigured) {
-                $errorMessage = 'Login admin belum dikonfigurasi di environment server.';
+                $errorMessage = 'Login admin belum dikonfigurasi di server.';
             } elseif (
                 !is_string($username)
                 || !is_string($password)
@@ -161,6 +161,87 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 redirectToAdmin('approvals');
             }
+        } elseif ($action === 'issue_password_reset' && !empty($_SESSION['admin_authenticated'])) {
+            $requestId = filter_var($_POST['request_id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1],
+            ]);
+            $configuredAppUrl = getApplicationSetting('SECONDSPACE_APP_URL', 'app_url') ?? '';
+            $parsedAppUrl = parse_url(trim($configuredAppUrl));
+            $appUrlIsValid = is_array($parsedAppUrl)
+                && strtolower((string) ($parsedAppUrl['scheme'] ?? '')) === 'https'
+                && isset($parsedAppUrl['host'])
+                && !isset($parsedAppUrl['user'])
+                && !isset($parsedAppUrl['pass'])
+                && !isset($parsedAppUrl['query'])
+                && !isset($parsedAppUrl['fragment'])
+                && filter_var(trim($configuredAppUrl), FILTER_VALIDATE_URL) !== false;
+
+            if ($requestId === false) {
+                http_response_code(422);
+                $errorMessage = 'Permintaan reset tidak valid.';
+            } elseif (!$appUrlIsValid) {
+                http_response_code(422);
+                $errorMessage = 'URL HTTPS aplikasi belum dikonfigurasi dengan benar.';
+            } else {
+                $database = getDatabase();
+                $database->beginTransaction();
+                try {
+                    $statement = $database->prepare(
+                        "SELECT user_id, access_token_hash FROM password_reset_requests
+                         WHERE id = :id AND status = 'pending'
+                         FOR UPDATE"
+                    );
+                    $statement->execute(['id' => $requestId]);
+                    $request = $statement->fetch();
+                    if ($request === false) {
+                        $database->rollBack();
+                        $_SESSION['admin_flash'] = 'Permintaan tidak ditemukan atau sudah ditinjau.';
+                        redirectToAdmin('password_resets');
+                    }
+
+                    $token = $request['access_token_hash'] === null
+                        ? bin2hex(random_bytes(32))
+                        : null;
+                    $tokenHash = $request['access_token_hash'] ?? hash('sha256', (string) $token);
+                    $statement = $database->prepare(
+                        'INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+                         VALUES (:token_hash, :user_id, :expires_at)
+                         ON DUPLICATE KEY UPDATE
+                            token_hash = VALUES(token_hash),
+                            expires_at = VALUES(expires_at),
+                            created_at = CURRENT_TIMESTAMP'
+                    );
+                    $statement->execute([
+                        'token_hash' => $tokenHash,
+                        'user_id' => (int) $request['user_id'],
+                        'expires_at' => time() + 1200,
+                    ]);
+                    $statement = $database->prepare(
+                        "UPDATE password_reset_requests
+                         SET status = 'issued'
+                         WHERE id = :id AND status = 'pending'"
+                    );
+                    $statement->execute(['id' => $requestId]);
+                    if ($statement->rowCount() !== 1) {
+                        throw new RuntimeException('Permintaan reset tidak berhasil diproses.');
+                    }
+                    $database->commit();
+
+                    if ($token !== null) {
+                        $_SESSION['admin_reset_link'] = rtrim(trim($configuredAppUrl), '/')
+                            . '/reset_password.php?token=' . rawurlencode($token);
+                        $_SESSION['admin_flash'] = 'Tautan reset dibuat dan hanya dapat ditampilkan sekali di dashboard.';
+                    } else {
+                        $_SESSION['admin_flash'] = 'Permintaan disetujui. Pengguna dapat memeriksa status dengan kode aksesnya dan langsung membuat password baru.';
+                    }
+                    redirectToAdmin('password_resets');
+                } catch (Throwable $error) {
+                    if ($database->inTransaction()) {
+                        $database->rollBack();
+                    }
+                    throw $error;
+                }
+            }
         } else {
             http_response_code(400);
             $errorMessage = 'Aksi tidak valid.';
@@ -170,21 +251,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $isAuthenticated = !empty($_SESSION['admin_authenticated']);
 $adminPage = $_GET['page'] ?? 'overview';
-if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'transactions', 'activities', 'reports'], true)) {
+if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'password_resets', 'transactions', 'activities', 'reports'], true)) {
     $adminPage = 'overview';
 }
 $csrfToken = getCsrfToken();
 $flashMessage = $_SESSION['admin_flash'] ?? '';
 unset($_SESSION['admin_flash']);
+$resetLink = $_SESSION['admin_reset_link'] ?? '';
+unset($_SESSION['admin_reset_link']);
+if (!is_string($resetLink)) {
+    $resetLink = '';
+}
 if (($_GET['status'] ?? '') === 'logged_out') {
     $flashMessage = 'Kamu berhasil keluar dari dashboard.';
 }
 $productRows = [];
 $approvalRows = [];
 $pendingListingCount = 0;
+$pendingPasswordResetCount = 0;
 $directoryRows = [];
 $reviewRows = [];
 $userRows = [];
+$passwordResetRows = [];
 $transactionRows = [];
 $categoryRows = [];
 $activityRows = [];
@@ -204,6 +292,9 @@ if ($isAuthenticated) {
     $database = getDatabase();
     $pendingListingCount = (int) $database->query(
         "SELECT COUNT(*) FROM marketplace_listings WHERE moderation_status = 'pending' AND status = 'active'"
+    )->fetchColumn();
+    $pendingPasswordResetCount = (int) $database->query(
+        "SELECT COUNT(*) FROM password_reset_requests WHERE status = 'pending'"
     )->fetchColumn();
     if ($adminPage === 'approvals') {
         $approvalRows = $database->query(
@@ -243,7 +334,7 @@ if ($isAuthenticated) {
                  SELECT rating FROM product_reviews
                  UNION ALL
                  SELECT rating FROM seller_reviews
-             )"
+             ) AS review_stats"
         )->fetch();
         $stats['average_rating'] = (float) $reviewStats['average_rating'];
         $stats['total_reviews'] = (int) $reviewStats['total_reviews'];
@@ -254,7 +345,7 @@ if ($isAuthenticated) {
                  SELECT category FROM products
                  UNION ALL
                  SELECT category FROM marketplace_listings WHERE status = 'active' AND moderation_status = 'approved'
-             )
+             ) AS category_items
              GROUP BY category
              ORDER BY total DESC, category ASC"
         )->fetchAll();
@@ -270,12 +361,12 @@ if ($isAuthenticated) {
                  GROUP BY p.id
                  UNION ALL
                  SELECT l.id, l.name, l.category, l.price, l.location, u.name AS seller,
-                        'api.php?resource=listing_image&id=' || l.id AS image, l.created_at,
+                        CONCAT('api.php?resource=listing_image&id=', l.id) AS image, l.created_at,
                         0 AS rating, 0 AS reviews, 'listing' AS source, l.province, l.campus
                  FROM marketplace_listings l
                  INNER JOIN users u ON u.id = l.seller_user_id
                  WHERE l.status = 'active' AND l.moderation_status = 'approved'
-             )
+             ) AS product_items
              ORDER BY created_at DESC, id DESC
              LIMIT 200"
         )->fetchAll();
@@ -286,7 +377,7 @@ if ($isAuthenticated) {
                  SELECT category FROM products
                  UNION ALL
                  SELECT category FROM marketplace_listings WHERE status = 'active' AND moderation_status = 'approved'
-             )
+             ) AS category_items
              GROUP BY category
              ORDER BY total DESC, name ASC"
         )->fetchAll();
@@ -297,7 +388,7 @@ if ($isAuthenticated) {
                  SELECT location FROM products
                  UNION ALL
                  SELECT location FROM marketplace_listings WHERE status = 'active' AND moderation_status = 'approved'
-             )
+             ) AS location_items
              GROUP BY location
              ORDER BY total DESC, name ASC"
         )->fetchAll();
@@ -316,7 +407,7 @@ if ($isAuthenticated) {
                  INNER JOIN conversations c ON c.id = r.conversation_id
                  INNER JOIN marketplace_listings l ON l.id = c.listing_id
                  INNER JOIN users reviewer ON reviewer.id = r.reviewer_id
-             )
+             ) AS review_items
              ORDER BY created_at DESC, review_id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'users') {
@@ -326,6 +417,14 @@ if ($isAuthenticated) {
              FROM users u
              ORDER BY u.created_at DESC, u.id DESC
              LIMIT 200"
+        )->fetchAll();
+    } elseif ($adminPage === 'password_resets') {
+        $passwordResetRows = $database->query(
+            "SELECT r.id, r.status, r.created_at, u.name, u.email
+             FROM password_reset_requests r
+             INNER JOIN users u ON u.id = r.user_id
+             ORDER BY r.created_at DESC, r.id DESC
+             LIMIT 100"
         )->fetchAll();
     } elseif ($adminPage === 'transactions') {
         $transactionRows = $database->query(
@@ -344,16 +443,16 @@ if ($isAuthenticated) {
                     NULL AS amount, created_at, id AS activity_id
              FROM users
              UNION ALL
-             SELECT 'transaction' AS activity_type, t.product_name || ' · Penjual: ' || t.seller AS activity_name,
-                    'Dilaporkan oleh ' || u.name AS actor, t.amount, t.created_at, t.id AS activity_id
+             SELECT 'transaction' AS activity_type, CONCAT(t.product_name, ' · Penjual: ', t.seller) AS activity_name,
+                    CONCAT('Dilaporkan oleh ', u.name) AS actor, t.amount, t.created_at, t.id AS activity_id
              FROM transactions t
              INNER JOIN users u ON u.id = t.user_id
              UNION ALL
-             SELECT 'listing' AS activity_type, l.name || ' · ' || l.category AS activity_name,
-                    'Dipasang oleh ' || u.name AS actor, l.price AS amount, l.created_at, l.id AS activity_id
+             SELECT 'listing' AS activity_type, CONCAT(l.name, ' · ', l.category) AS activity_name,
+                    CONCAT('Dipasang oleh ', u.name) AS actor, l.price AS amount, l.created_at, l.id AS activity_id
              FROM marketplace_listings l
              INNER JOIN users u ON u.id = l.seller_user_id
-         )
+         ) AS activity_items
          ORDER BY created_at DESC, activity_id DESC
          LIMIT 50"
         )->fetchAll();
@@ -380,6 +479,7 @@ $adminPageTitles = [
     'locations' => 'Area COD',
     'reviews' => 'Ulasan',
     'users' => 'Pengguna terdaftar',
+    'password_resets' => 'Permintaan reset password',
     'transactions' => 'Transaksi dilaporkan',
     'activities' => 'Aktivitas',
     'reports' => 'Laporan keamanan',
@@ -432,6 +532,7 @@ $pageTitle = $isAuthenticated
     .approval-actions{display:grid;min-width:220px;gap:8px}
     .approval-actions textarea{width:100%;min-height:62px;padding:8px;border:1px solid var(--line);border-radius:4px;resize:vertical;font-size:10px}
     .approval-actions button{border:0;border-radius:4px;padding:8px 10px;background:var(--forest);color:#fff;font-size:10px;font-weight:700;cursor:pointer}
+    .reset-request-actions button{border:0;border-radius:4px;padding:8px 10px;background:var(--forest);color:#fff;font-size:10px;font-weight:700;cursor:pointer}
     .approval-actions .reject-button{background:#81233d;color:#fff;border:1px solid #81233d}
     .approval-actions .reject-button:hover{background:#641a30;border-color:#641a30}
     .stat-card-link{display:block;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
@@ -471,7 +572,7 @@ $pageTitle = $isAuthenticated
       <?php if ($flashMessage !== ''): ?><p class="flash-message" role="status"><?= escapeHtml((string) $flashMessage) ?></p><?php endif; ?>
       <?php if ($errorMessage !== ''): ?><p class="error-message" role="alert"><?= escapeHtml($errorMessage) ?></p><?php endif; ?>
       <?php if (!$credentialsConfigured): ?>
-        <p class="setup-message">Login belum aktif. Atur <code>SECONDSPACE_ADMIN_USER</code> dan <code>SECONDSPACE_ADMIN_PASSWORD</code> di environment server. Password minimal 12 karakter.</p>
+        <p class="setup-message">Login belum aktif. Atur <code>SECONDSPACE_ADMIN_USER</code> dan <code>SECONDSPACE_ADMIN_PASSWORD</code> di environment server atau <code>admin_username</code> dan <code>admin_password</code> di <code>hosting-config.php</code>. Password minimal 12 karakter.</p>
       <?php endif; ?>
       <form class="login-form" method="post" action="admin.php">
         <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
@@ -507,6 +608,10 @@ $pageTitle = $isAuthenticated
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg>
         <span>Persetujuan barang</span><?php if ($pendingListingCount > 0): ?><span class="approval-link-count"><?= $pendingListingCount ?></span><?php endif; ?>
       </a>
+      <a class="side-link <?= $adminPage === 'password_resets' ? 'active' : '' ?>" href="admin.php?page=password_resets" title="Reset password" <?= $adminPage === 'password_resets' ? 'aria-current="page"' : '' ?>>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        <span>Reset password</span><?php if ($pendingPasswordResetCount > 0): ?><span class="approval-link-count"><?= $pendingPasswordResetCount ?></span><?php endif; ?>
+      </a>
       <a class="side-link <?= $adminPage === 'activities' ? 'active' : '' ?>" href="admin.php?page=activities" title="Aktivitas" <?= $adminPage === 'activities' ? 'aria-current="page"' : '' ?>>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/><path d="M3 4v5h5"/></svg>
         <span>Aktivitas</span>
@@ -538,6 +643,13 @@ $pageTitle = $isAuthenticated
       </header>
       <?php if ($flashMessage !== ''): ?><p class="flash-message" role="status"><?= escapeHtml((string) $flashMessage) ?></p><?php endif; ?>
       <?php if ($errorMessage !== ''): ?><p class="error-message" role="alert"><?= escapeHtml($errorMessage) ?></p><?php endif; ?>
+      <?php if ($adminPage === 'password_resets' && $resetLink !== ''): ?>
+        <p class="setup-message">
+          Pastikan identitas pemohon diverifikasi melalui jalur tepercaya sebelum membagikan tautan ini.
+          Tautan berlaku 20 menit dan hanya dapat digunakan sekali.
+          <a href="<?= escapeHtml($resetLink) ?>" target="_blank" rel="noopener noreferrer">Buka tautan reset</a>
+        </p>
+      <?php endif; ?>
       <?php if ($adminPage === 'overview'): ?>
       <section id="overview">
         <div class="page-heading">
@@ -662,6 +774,39 @@ $pageTitle = $isAuthenticated
             <?php endforeach; ?></tbody>
           </table>
           <?php if ($userRows === []): ?><div class="empty-table"><strong>Belum ada pengguna.</strong>Akun yang mendaftar akan tampil di sini.</div><?php endif; ?>
+        </div>
+      </section>
+      <?php elseif ($adminPage === 'password_resets'): ?>
+      <div class="page-heading"><div><div class="eyebrow">PEMULIHAN AKUN</div><h1>Permintaan reset password</h1><p>Verifikasi identitas pemohon, lalu setujui agar pengguna bisa langsung membuat password baru.</p></div></div>
+      <section class="panel table-panel" aria-label="Permintaan reset password">
+        <div class="panel-heading"><div><h2 class="table-title">Permintaan terbaru</h2><p>Maksimal 100 permintaan. Verifikasi pemohon melalui jalur tepercaya sebelum menyetujui.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nama</th><th>Email akun</th><th>Status</th><th>Waktu permintaan</th><th>Aksi</th></tr></thead>
+            <tbody><?php foreach ($passwordResetRows as $resetRequest): ?>
+              <tr>
+                <td><?= escapeHtml($resetRequest['name']) ?></td>
+                <td><?= escapeHtml($resetRequest['email']) ?></td>
+                <td><?= $resetRequest['status'] === 'pending' ? 'Menunggu ditinjau' : ($resetRequest['status'] === 'issued' ? 'Disetujui' : 'Selesai') ?></td>
+                <td><?= escapeHtml(formatLocalDateTime((string) $resetRequest['created_at'])) ?></td>
+                <td>
+                  <?php if ($resetRequest['status'] === 'pending'): ?>
+                    <div class="reset-request-actions">
+                      <form method="post" action="admin.php?page=password_resets">
+                        <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
+                        <input type="hidden" name="action" value="issue_password_reset">
+                        <input type="hidden" name="request_id" value="<?= (int) $resetRequest['id'] ?>">
+                        <button type="submit">Setujui reset password</button>
+                      </form>
+                    </div>
+                  <?php else: ?>
+                    —
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?></tbody>
+          </table>
+          <?php if ($passwordResetRows === []): ?><div class="empty-table"><strong>Belum ada permintaan reset.</strong>Permintaan pengguna akan muncul di sini.</div><?php endif; ?>
         </div>
       </section>
       <?php elseif ($adminPage === 'transactions'): ?>

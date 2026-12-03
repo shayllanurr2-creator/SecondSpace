@@ -3,3 +3,4 @@
 *.log
 *.sqlite
 *.db
+hosting-config.php

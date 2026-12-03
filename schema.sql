@@ -61,6 +61,19 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
     CONSTRAINT fk_password_reset_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+    id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    access_token_hash CHAR(64) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_password_reset_requests_user_created (user_id, created_at),
+    KEY idx_password_reset_requests_status_created (status, created_at),
+    CONSTRAINT chk_password_reset_requests_status CHECK (status IN ('pending', 'issued', 'completed')),
+    CONSTRAINT fk_password_reset_requests_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS marketplace_listings (
     id INT NOT NULL AUTO_INCREMENT,
     seller_user_id INT NOT NULL,

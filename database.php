@@ -34,6 +34,46 @@ function ensureDatabaseIndex(PDO $database, string $table, string $index, string
     }
 }
 
+function getApplicationConfiguration(): array
+{
+    static $configuration = null;
+    if ($configuration !== null) {
+        return $configuration;
+    }
+
+    $configPath = __DIR__ . DIRECTORY_SEPARATOR . 'hosting-config.php';
+    if (!is_file($configPath)) {
+        $configuration = [];
+        return $configuration;
+    }
+
+    $loadedConfiguration = require $configPath;
+    if (!is_array($loadedConfiguration)) {
+        throw new RuntimeException('File hosting-config.php harus mengembalikan array konfigurasi.');
+    }
+
+    $configuration = $loadedConfiguration;
+    return $configuration;
+}
+
+function getApplicationSetting(string $environmentName, string $configName): ?string
+{
+    $environmentValue = getenv($environmentName);
+    if ($environmentValue !== false) {
+        return $environmentValue;
+    }
+
+    $configuration = getApplicationConfiguration();
+    if (!array_key_exists($configName, $configuration)) {
+        return null;
+    }
+    if (!is_string($configuration[$configName])) {
+        throw new RuntimeException("Nilai {$configName} di hosting-config.php harus berupa teks.");
+    }
+
+    return $configuration[$configName];
+}
+
 function getDatabase(): PDO
 {
     static $database = null;
@@ -46,18 +86,17 @@ function getDatabase(): PDO
         throw new RuntimeException('Ekstensi PDO MySQL belum aktif di PHP XAMPP.');
     }
 
-    $host = getenv('SECONDSPACE_DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1');
-    $port = getenv('SECONDSPACE_DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306');
-    $name = getenv('SECONDSPACE_DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'secondspace');
-    $username = getenv('SECONDSPACE_DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
-    $password = getenv('SECONDSPACE_DB_PASSWORD');
-    if ($password === false) {
+    $host = getApplicationSetting('SECONDSPACE_DB_HOST', 'db_host') ?: (getenv('MYSQLHOST') ?: '127.0.0.1');
+    $port = getApplicationSetting('SECONDSPACE_DB_PORT', 'db_port') ?: (getenv('MYSQLPORT') ?: '3306');
+    $name = getApplicationSetting('SECONDSPACE_DB_NAME', 'db_name') ?: (getenv('MYSQLDATABASE') ?: 'secondspace');
+    $username = getApplicationSetting('SECONDSPACE_DB_USER', 'db_user') ?: (getenv('MYSQLUSER') ?: 'root');
+    $password = getApplicationSetting('SECONDSPACE_DB_PASSWORD', 'db_password');
+    if ($password === null) {
         $password = getenv('MYSQLPASSWORD');
     }
     if ($password === false) {
         $password = '';
     }
-    $password = $password === false ? '' : $password;
 
     $database = new PDO(
         "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
@@ -96,6 +135,9 @@ function getDatabase(): PDO
         ],
         'conversation_messages' => [
             'read_at' => 'DATETIME NULL',
+        ],
+        'password_reset_requests' => [
+            'access_token_hash' => 'CHAR(64) NULL',
         ],
         'transactions' => [
             'conversation_id' => 'INT NULL',

@@ -5,6 +5,9 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'auth.php';
 startUserSession();
 redirectAuthenticatedUser();
 
+header('Cache-Control: no-store, private');
+header('Referrer-Policy: no-referrer');
+
 $errorMessage = '';
 $successMessage = '';
 $token = $_POST['token'] ?? $_GET['token'] ?? '';
@@ -71,6 +74,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
                             'user_id' => (int) $reset['user_id'],
                         ]);
+                        $statement = $database->prepare(
+                            "UPDATE password_reset_requests
+                             SET status = 'completed'
+                             WHERE user_id = :user_id AND status = 'issued'"
+                        );
+                        $statement->execute(['user_id' => (int) $reset['user_id']]);
                         $database->commit();
                         $successMessage = 'Password berhasil diubah. Silakan masuk dengan password baru.';
                         $token = '';

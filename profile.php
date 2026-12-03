@@ -159,7 +159,7 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=34">
   <link rel="stylesheet" href="profile.css?v=31">
   <link rel="stylesheet" href="messages.css">
 </head>

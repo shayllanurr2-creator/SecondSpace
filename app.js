@@ -340,7 +340,7 @@ function updateLocationOptions() {
   ].join("");
   locationFilter.value = state.location;
 }
-function openModal(content, focusSelector) { modalContent.innerHTML = content; modalBackdrop.hidden = false; document.body.style.overflow = "hidden"; if (focusSelector) modalContent.querySelector(focusSelector)?.focus(); }
+function openModal(content, focusSelector) { modalContent.closest(".modal")?.classList.remove("transaction-closed"); modalContent.innerHTML = content; modalBackdrop.hidden = false; document.body.style.overflow = "hidden"; if (focusSelector) modalContent.querySelector(focusSelector)?.focus(); }
 function closeModal() { modalBackdrop.hidden = true; document.body.style.overflow = ""; }
 function translateVisibleToast() {
   const toast = document.querySelector("#toast");
@@ -359,9 +359,25 @@ function showToast(message) {
   state.toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
 }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]); }
+function profileAvatarImageMarkup(userId) {
+  const id = Number(userId);
+  return Number.isSafeInteger(id) && id > 0
+    ? `<img class="profile-avatar-image" src="api.php?resource=profile_avatar&amp;id=${id}" alt="" loading="lazy">`
+    : "";
+}
+function renderUserAvatar(userId, name) {
+  const initial = String(name).trim().charAt(0).toLocaleUpperCase("id");
+  return `<span class="seller-avatar" aria-hidden="true">${profileAvatarImageMarkup(userId)}${escapeHtml(initial)}</span>`;
+}
 const userInitial = currentUser.name.trim().charAt(0).toLocaleUpperCase("id");
 const profileAvatar = document.querySelector("#open-profile");
 profileAvatar.title = `Profil ${currentUser.name}`;
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.classList.contains("profile-avatar-image")) {
+    image.remove();
+  }
+}, true);
 if (currentUser.hasProfilePhoto) {
   fetch(`api.php?resource=profile_avatar&id=${currentUser.id}`, { cache: "no-store" })
     .then(response => response.ok ? response.blob() : null)
@@ -387,8 +403,8 @@ function openDetail(id) {
     ? `<a class="seller-review-action" href="profile.php?id=${Number(item.seller_user_id)}&amp;tab=reviews#seller-review">Tambahkan ulasan</a>`
     : "";
   const sellerProfile = item.seller_user_id
-    ? `<a class="seller-profile-link" href="profile.php?id=${Number(item.seller_user_id)}"><span class="seller-avatar">${escapeHtml(item.avatar)}</span><span><strong>${escapeHtml(item.seller)}</strong><small>Mahasiswa · <span class="star">★</span> ${item.rating.toFixed(1)} (${item.reviews} ulasan)</small></span></a>`
-    : `<span class="seller-profile-link"><span class="seller-avatar">${escapeHtml(item.avatar)}</span><span><strong>${escapeHtml(item.seller)}</strong><small>Mahasiswa · <span class="star">★</span> ${item.rating.toFixed(1)} (${item.reviews} ulasan)</small></span></span>`;
+    ? `<a class="seller-profile-link" href="profile.php?id=${Number(item.seller_user_id)}">${renderUserAvatar(item.seller_user_id, item.seller)}<span><strong>${escapeHtml(item.seller)}</strong><small>Mahasiswa · <span class="star">★</span> ${item.rating.toFixed(1)} (${item.reviews} ulasan)</small></span></a>`
+    : `<span class="seller-profile-link">${renderUserAvatar(null, item.seller)}<span><strong>${escapeHtml(item.seller)}</strong><small>Mahasiswa · <span class="star">★</span> ${item.rating.toFixed(1)} (${item.reviews} ulasan)</small></span></span>`;
   modalContent.innerHTML = `<div class="detail-view"><div class="detail-image"><img src="${item.image}" alt="${escapeHtml(item.name)}" /></div><div class="detail-copy"><div class="detail-category">${escapeHtml(item.category)} <span>·</span> ${escapeHtml(item.condition)}</div><h2 class="detail-title" id="modal-title">${escapeHtml(item.name)}</h2><div class="detail-price">${money(item.price)}</div><p class="detail-description">${escapeHtml(item.description)}</p><div class="detail-meta"><div class="meta-item">Kampus penjual<strong>${escapeHtml(item.campus || "Belum dicantumkan")}</strong></div><div class="meta-item">Lokasi COD<strong>${icon("pin")} ${escapeHtml(item.location)}, ${escapeHtml(item.province)}</strong></div><div class="meta-item">Metode transaksi<strong>COD sekitar kampus</strong></div></div><div class="seller-row">${sellerProfile}<span class="seller-rating">${item.rating.toFixed(1)} ★ · ${item.reviews} ulasan penjual ${sellerReviewAction}</span></div><div class="detail-actions">${chatAction}<button class="secondary-action ${detailSaved ? "saved" : ""}" data-detail-save="${item.id}" aria-label="${detailSaved ? "Hapus dari favorit" : "Simpan barang"}">${icon("heart")}</button></div></div></div>`;
   modalBackdrop.hidden = false; document.body.style.overflow = "hidden";
 }
@@ -461,6 +477,7 @@ async function openConversation(conversationId) {
     const messages = messageResult.data;
     const isBuyer = Number(conversation.buyer_id) === currentUser.id;
     const otherUser = isBuyer ? conversation.seller_name : conversation.buyer_name;
+    const otherUserId = isBuyer ? Number(conversation.seller_id) : Number(conversation.buyer_id);
     const closed = conversation.status !== "open";
     const ratingPanel = closed && isBuyer && conversation.completed_by !== null
       ? conversation.seller_rating === null
@@ -470,7 +487,10 @@ async function openConversation(conversationId) {
     const messageList = messages.length
       ? messages.map(message => renderMessage(message, conversationId)).join("")
       : '<p class="chat-empty">Belum ada pesan. Mulai obrolan dengan sopan, ya.</p>';
-    openModal(`<div class="chat-view"><div class="chat-person"><span class="seller-avatar">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><span><h2 id="modal-title">${escapeHtml(otherUser)}</h2><p>${escapeHtml(conversation.listing_name)} · ${money(Number(conversation.price))}</p></span></div><div class="chat-safety-actions"><button type="button" data-report-user="${conversationId}" data-conversation-id="${conversationId}">Laporkan akun</button></div><div class="message-list" id="message-list">${messageList}</div>${closed ? `<div class="chat-closed">Transaksi selesai. Chat ini sudah ditutup.</div>${ratingPanel}` : `<form class="chat-compose" id="chat-form" data-conversation-id="${conversationId}"><input name="message" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off"><label class="chat-image-picker" title="Kirim foto">${icon("camera")}<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label><button type="button" data-send-message aria-label="Kirim pesan">${icon("arrow")}</button></form><button class="transaction-report-button" type="button" data-complete-conversation="${conversationId}">Tandai transaksi selesai</button><p class="transaction-report-note">Saat salah satu pihak mengonfirmasi transaksi selesai, chat langsung ditutup.</p>`}</div>`);
+    openModal(`<div class="chat-view"><div class="chat-person"><span class="seller-avatar">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><span><h2 id="modal-title">${escapeHtml(otherUser)}</h2><p>${escapeHtml(conversation.listing_name)} · ${money(Number(conversation.price))}</p></span></div><div class="chat-safety-actions"><button type="button" data-report-user="${conversationId}" data-conversation-id="${conversationId}">Laporkan akun</button></div><div class="message-list" id="message-list">${messageList}</div>${closed ? `<div class="chat-closed">Transaksi selesai. Chat ini sudah ditutup.</div>${ratingPanel}` : `<form class="chat-compose" id="chat-form" data-conversation-id="${conversationId}"><input name="message" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off"><label class="chat-image-picker" title="Kirim foto"><input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto untuk dikirim">${icon("camera")}</label><button type="button" data-send-message aria-label="Kirim pesan">${icon("arrow")}</button></form><button class="transaction-report-button" type="button" data-complete-conversation="${conversationId}">Tandai transaksi selesai</button><p class="transaction-report-note">Saat salah satu pihak mengonfirmasi transaksi selesai, chat langsung ditutup.</p>`}</div>`);
+    modalContent.closest(".modal")?.classList.toggle("transaction-closed", closed);
+    const chatAvatar = modalContent.querySelector(".chat-person .seller-avatar");
+    if (chatAvatar) chatAvatar.insertAdjacentHTML("afterbegin", profileAvatarImageMarkup(otherUserId));
     const list = modalContent.querySelector("#message-list");
     list.scrollTop = list.scrollHeight;
   } catch (error) {
@@ -514,9 +534,11 @@ async function openInbox() {
     const conversations = result.data;
     const rows = conversations.length
       ? conversations.map(conversation => {
-        const otherUser = conversation.buyer_id === currentUser.id ? conversation.seller_name : conversation.buyer_name;
+        const isBuyer = Number(conversation.buyer_id) === currentUser.id;
+        const otherUser = isBuyer ? conversation.seller_name : conversation.buyer_name;
+        const otherUserId = isBuyer ? Number(conversation.seller_id) : Number(conversation.buyer_id);
         const status = conversation.status === "open" ? "Chat aktif" : "Transaksi selesai";
-        return `<button class="inbox-row" type="button" data-open-conversation="${conversation.id}"><span class="seller-avatar">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><span><strong>${escapeHtml(otherUser)}</strong><small>${escapeHtml(conversation.listing_name)} · ${status}</small></span><span aria-hidden="true">›</span></button>`;
+        return `<button class="inbox-row" type="button" data-open-conversation="${conversation.id}">${renderUserAvatar(otherUserId, otherUser)}<span><strong>${escapeHtml(otherUser)}</strong><small>${escapeHtml(conversation.listing_name)} · ${status}</small></span><span aria-hidden="true">›</span></button>`;
       }).join("")
       : '<p class="chat-empty">Belum ada chat. Mulai dari barang yang dipasang akun anggota.</p>';
     openModal(`<div class="modal-heading"><div class="eyebrow">PESANMU</div><h2 id="modal-title">Chat dengan pembeli & penjual</h2><p>Percakapan tersimpan di akunmu.</p></div><div class="inbox-list">${rows}</div>`);
@@ -531,7 +553,16 @@ function openReportForm(conversationId, messageId = "") {
 }
 
 async function completeConversation(conversationId, button) {
-  if (!window.confirm("Tandai transaksi selesai? Chat akan langsung ditutup untuk pembeli dan penjual.")) return;
+  const english = currentLanguage === "en";
+  const confirmed = await window.showSecondSpaceConfirmation({
+    title: english ? "Mark transaction complete?" : "Tandai transaksi selesai?",
+    message: english
+      ? "The chat will close for both the buyer and seller."
+      : "Chat akan langsung ditutup untuk pembeli dan penjual.",
+    cancelLabel: english ? "Cancel" : "Batal",
+    confirmLabel: english ? "Mark complete" : "Tandai selesai"
+  });
+  if (!confirmed) return;
   button.disabled = true;
   try {
     await requestApi("conversations", {
@@ -602,11 +633,19 @@ modalContent.addEventListener("change", event => {
     const file = event.target.files[0];
     if (file && file.size > 2_000_000) {
       event.target.value = "";
+      const label = modalContent.querySelector(".chat-image-picker");
+      if (label) {
+        label.title = "Kirim foto";
+        label.classList.remove("has-file");
+      }
       showToast("Ukuran foto maksimal 2 MB.");
       return;
     }
     const label = modalContent.querySelector(".chat-image-picker");
-    if (label) label.title = file ? `Foto terpilih: ${file.name}` : "Kirim foto";
+    if (label) {
+      label.title = file ? `Foto terpilih: ${file.name}` : "Kirim foto";
+      label.classList.toggle("has-file", Boolean(file));
+    }
   }
 });
 modalContent.addEventListener("submit", async event => {

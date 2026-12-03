@@ -27,6 +27,18 @@ Kemudian, dari folder proyek, jalankan:
 
 Letakkan folder proyek sebagai `C:\xampp\htdocs\SecondSpace`, lalu jalankan Apache dari XAMPP Control Panel. Buka `http://localhost/SecondSpace/`; alamat ini tidak memakai port `8000`. Skrip `start-secondspace.bat` akan memeriksa aplikasi di alamat tersebut dan membukanya setelah Apache aktif.
 
+## Deploy gratis di InfinityFree
+
+InfinityFree menyediakan hosting PHP/MySQL gratis tanpa masa uji coba. Batas dan ketersediaan layanan mengikuti kebijakan InfinityFree dan dapat berubah; layanan gratis tidak menjamin uptime atau pencadangan data.
+
+1. Buat akun hosting dan subdomain di InfinityFree, lalu aktifkan SSL untuk subdomain.
+2. Buat database MySQL dari panel hosting. Catat hostname, nama database, username, dan password persis seperti yang ditampilkan panel.
+3. Salin `hosting-config.example.php` menjadi `hosting-config.php`, isi pengaturan database dan kredensial admin yang unik (password admin minimal 12 karakter). Jangan unggah file konfigurasi contoh sebagai file aktif atau commit `hosting-config.php`.
+4. Unggah file aplikasi dan aset ke folder `htdocs` menggunakan FTP atau File Manager. Unggah `.htaccess` dan `hosting-config.php` juga. Jangan unggah `Dockerfile` atau `railway.toml`.
+5. Buka subdomain melalui HTTPS. Aplikasi akan membuat tabel saat pertama kali terhubung; jika host database menolak perubahan skema otomatis, impor `schema.sql` melalui phpMyAdmin dari panel hosting.
+
+`hosting-config.php` dikecualikan dari Git dan akses HTTP-nya ditolak oleh `.htaccess`. Jangan membagikan kredensial database/admin. Isi `app_url` dengan URL HTTPS situs yang benar; dashboard admin menggunakannya untuk membuat tautan reset. Admin wajib memverifikasi pemohon lewat jalur tepercaya sebelum membantu mengganti password. Buat cadangan database secara berkala dari panel hosting.
+
 ## Akun pengguna
 
 Alamat utama (`/` atau `/index.php`) meminta pengguna masuk. Pengguna baru dapat membuat akun di `/register.php`; setelah akun terdaftar, masuk melalui `/login.php` untuk membuka marketplace. Formulir pendaftaran mengumpulkan nama, email, kampus/universitas asal, kota/area, tahun masuk, dan password. Profil di beranda dapat diedit; perubahan disimpan ke database dan digunakan untuk identitas penjual pada barang baru. Password disimpan sebagai hash, sesi memakai cookie `HttpOnly`, dan formulir menggunakan token CSRF. Password akun minimal 12 karakter (maksimal 72 byte).
@@ -35,7 +47,7 @@ Menu **Pesan** membuka halaman percakapan khusus di `/messages.php`, tempat peng
 
 Menu **Profil saya** membuka halaman `/profile.php` untuk melihat data akun, barang yang dipasang, dan riwayat transaksi, serta memperbarui informasi profil tanpa modal melayang.
 
-Jika lupa password, pilih **Lupa password?** di halaman masuk. Karena aplikasi lokal belum mengirim email, tautan reset ditampilkan langsung di halaman untuk email yang terdaftar; tautan hanya berlaku sekali selama 20 menit. Fitur ini ditujukan untuk penggunaan lokal di komputer sendiri, bukan server yang dapat diakses publik.
+Jika lupa password, pilih **Lupa password?**, kirim permintaan kepada admin menggunakan email akun (hanya untuk mencocokkan akun; tidak ada email yang dikirim), lalu simpan kode akses yang ditampilkan. Admin meninjau permintaan di dashboard dan memverifikasi identitas lewat jalur tepercaya. Setelah admin menyetujui, masukkan kode akses yang sama di halaman lupa password untuk langsung membuat password baru. Kode reset hanya aktif setelah disetujui dan berlaku 20 menit.
 
 Filter lokasi beranda memilih salah satu dari 38 provinsi Indonesia; memilih provinsi mencakup barang dari semua kampus di provinsi tersebut. Saat memasang barang, semua kolom wajib diisi, termasuk foto, nama kampus, provinsi, dan lokasi COD. Nama kampus otomatis diisi dari profil penjual bila tersedia, dan tampil di kartu beranda serta detail barang. Formulir daftar juga menandai semua kolom wajib. Tombol **Lihat/Sembunyikan** tersedia pada password login dan pendaftaran.
 
@@ -45,14 +57,14 @@ Chat tersedia untuk barang yang dipasang oleh akun terdaftar setelah fitur listi
 
 ## Dashboard admin
 
-Atur kredensial admin pada konfigurasi environment Apache sebelum memulai ulang Apache. Buka `C:\xampp\apache\conf\httpd.conf` dan tambahkan nilai rahasia milikmu:
+Atur kredensial admin pada konfigurasi environment Apache sebelum memulai ulang Apache. Buka `C:\xampp\apache\conf\httpd.conf` dan tambahkan nilai rahasia milikmu. Di InfinityFree, atur `admin_username` dan `admin_password` di `hosting-config.php`:
 
 ```apache
 SetEnv SECONDSPACE_ADMIN_USER "admin"
 SetEnv SECONDSPACE_ADMIN_PASSWORD "GantiDenganPasswordKuat12!"
 ```
 
-Gunakan username dan password unik milikmu; password wajib minimal 12 karakter. Mulai ulang Apache setelah mengubah kredensial, lalu buka `http://localhost/secondspace/admin.php` untuk masuk ke dashboard. Setelah masuk, navigasikan halaman **Ringkasan**, **Persetujuan barang**, **Kelola barang**, **Aktivitas**, dan **Laporan keamanan** melalui menu samping. Setiap kartu statistik di Ringkasan juga dapat dibuka untuk melihat daftar barang, kategori, area COD, ulasan barang dan penjual, pengguna, transaksi, laporan keamanan, atau barang yang menunggu persetujuan. Halaman persetujuan menampilkan barang baru dan mewajibkan alasan saat menolak; halaman kelola barang menyediakan pencarian dan aksi hapus. Daftar barang, pengguna, dan transaksi dibatasi hingga 200 entri terbaru; semua ulasan ditampilkan, sementara kategori dan area menampilkan agregat yang tersedia. Waktu pada dashboard dan profil ditampilkan dalam WIB, sementara waktu pesan mengikuti zona waktu perangkat pengguna; timestamp disimpan sebagai UTC. Aktivitas menampilkan akun yang terdaftar dan laporan transaksi dari pengguna. Pengguna dapat melaporkan transaksi selesai lewat tombol di chat barang; laporan ini adalah klaim pengguna, bukan konfirmasi pembayaran otomatis. Sesi memakai cookie `HttpOnly` dan perlindungan CSRF. Untuk hosting publik, gunakan HTTPS dan tambahkan autentikasi akun admin yang sesuai sebelum membuka dashboard ke internet.
+Gunakan username dan password unik milikmu; password wajib minimal 12 karakter. Mulai ulang Apache setelah mengubah kredensial, lalu buka `http://localhost/secondspace/admin.php` untuk masuk ke dashboard. Setelah masuk, navigasikan halaman **Ringkasan**, **Persetujuan barang**, **Reset password**, **Kelola barang**, **Aktivitas**, dan **Laporan keamanan** melalui menu samping. Di **Reset password**, verifikasi identitas pemohon lewat jalur tepercaya sebelum menyetujui. Pemohon kemudian dapat menggunakan kode akses yang diberikan saat mengajukan untuk langsung mengganti password; kode hanya aktif selama 20 menit setelah persetujuan. Setiap kartu statistik di Ringkasan juga dapat dibuka untuk melihat daftar barang, kategori, area COD, ulasan barang dan penjual, pengguna, transaksi, laporan keamanan, atau barang yang menunggu persetujuan. Halaman persetujuan menampilkan barang baru dan mewajibkan alasan saat menolak; halaman kelola barang menyediakan pencarian dan aksi hapus. Daftar barang, pengguna, dan transaksi dibatasi hingga 200 entri terbaru; semua ulasan ditampilkan, sementara kategori dan area menampilkan agregat yang tersedia. Waktu pada dashboard dan profil ditampilkan dalam WIB, sementara waktu pesan mengikuti zona waktu perangkat pengguna; timestamp disimpan sebagai UTC. Aktivitas menampilkan akun yang terdaftar dan laporan transaksi dari pengguna. Pengguna dapat melaporkan transaksi selesai lewat tombol di chat barang; laporan ini adalah klaim pengguna, bukan konfirmasi pembayaran otomatis. Sesi memakai cookie `HttpOnly` dan perlindungan CSRF. Untuk hosting publik, gunakan HTTPS dan tambahkan autentikasi akun admin yang sesuai sebelum membuka dashboard ke internet.
 
 Database aktif adalah MySQL/MariaDB XAMPP yang dikonfigurasi melalui phpMyAdmin. `schema.sql` berisi skema MySQL yang dapat diimpor secara manual. Database SQLite dari versi sebelumnya tidak dipindahkan otomatis; jika ada data lama yang perlu dipertahankan, ekspor/impor data tersebut sebelum menghapus berkas database lama.
 

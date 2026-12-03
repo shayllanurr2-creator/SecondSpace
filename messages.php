@@ -32,9 +32,9 @@ if ($userData === false) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=44">
   <link rel="stylesheet" href="chat.css?v=3">
-  <link rel="stylesheet" href="messages.css?v=44">
+  <link rel="stylesheet" href="messages.css?v=89">
 </head>
 <body data-user="<?= htmlspecialchars($userData, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
   <header class="topbar">
@@ -65,6 +65,7 @@ if ($userData === false) {
       </section>
     </div>
   </main>
-  <script src="messages.js?v=37"></script>
+  <script src="confirmation.js?v=1"></script>
+  <script src="messages.js?v=50"></script>
 </body>
 </html>

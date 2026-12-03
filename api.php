@@ -247,7 +247,7 @@ try {
             throw new ApiException('Foto profil tidak ditemukan.', 404);
         }
         header('Content-Type: ' . $avatar['profile_image_mime']);
-        header('Cache-Control: no-cache, max-age=0, must-revalidate');
+        header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');
         echo base64_decode($avatar['profile_image_data'], true);
         exit;
