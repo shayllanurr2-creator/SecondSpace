@@ -1278,6 +1278,105 @@ body[data-theme="dark"] .sell-banner .banner-button:hover { background:#641a30 !
   color: #fff !important;
 }
 
+/* Shared visual system matching the 5500 homepage */
+:root {
+  --navy: #14263d;
+  --maroon: #793348;
+  --cream: #f7f4ef;
+  --paper: #fffefa;
+  --display: "Playfair Display", "Manrope", serif;
+}
+
+.topbar {
+  height: 78px;
+  border-bottom-color: #e9e5df !important;
+  background: rgba(255, 254, 250, .96) !important;
+  backdrop-filter: blur(14px);
+}
+
+.topbar .brand-name,
+.footer-brand .brand-name {
+  font-family: "Playfair Display", serif;
+  letter-spacing: .015em;
+}
+
+.topbar .brand-name,
+.topbar .brand-name > span {
+  color: #14263d !important;
+}
+
+.topbar .brand-name > span {
+  color: #793348 !important;
+}
+
+.topbar .brand-mark {
+  border-radius: 50%;
+  background: #793348 !important;
+  font-family: "Playfair Display", serif;
+}
+
+.topbar .nav-link {
+  color: #78808a !important;
+}
+
+.topbar .nav-link:hover,
+.topbar .nav-link.active {
+  color: #793348 !important;
+}
+
+.topbar .nav-link.active:after {
+  right: 18px;
+  left: 18px;
+  background: #793348 !important;
+}
+
+.profile-summary,
+.profile-activity,
+.profile-editor-page,
+.messages-layout {
+  border-color: #e9e5df !important;
+  border-radius: 0 !important;
+  background: #fffefa !important;
+  box-shadow: 0 16px 45px rgba(20, 38, 61, .10) !important;
+}
+
+.profile-summary,
+.profile-activity,
+.profile-summary-copy h2,
+.profile-summary-copy p,
+.profile-summary-copy > span,
+.profile-page-stats strong,
+.profile-page-stats span {
+  color: #14263d !important;
+}
+
+.profile-page-tabs a,
+.profile-page-edit,
+.profile-page-save,
+.auth-submit,
+.sell-button,
+.banner-button {
+  background: #793348 !important;
+  color: #fff !important;
+}
+
+.profile-page-tabs a.active {
+  background: #14263d !important;
+  color: #fff !important;
+}
+
+.profile-page-avatar,
+.profile-big-avatar,
+.seller-avatar {
+  background: #f1e9e3 !important;
+  color: #793348 !important;
+}
+
+.footer {
+  background: #102137 !important;
+  border-top: 0 !important;
+}
+
 .chat-view .message-sender {
   color: #65758a;
   font-size: 10px;

@@ -938,3 +938,61 @@ body[data-theme="dark"] .auth-footnote { border-top-color:#3b5168 !important; }
     background: #17243d !important;
   }
 }
+
+/* Shared visual system matching the 5500 homepage */
+:root {
+  --navy: #14263d;
+  --maroon: #793348;
+  --paper: #fffefa;
+  --display: "Playfair Display", "Manrope", serif;
+}
+
+.auth-page {
+  background: #f7f4ef !important;
+}
+
+.auth-shell,
+.auth-card {
+  border-radius: 0 !important;
+  background: #fffefa !important;
+  border-color: #e9e5df !important;
+  box-shadow: 0 16px 45px rgba(20, 38, 61, .10) !important;
+}
+
+.auth-visual {
+  background: #14263d !important;
+}
+
+.auth-brand-mark,
+.auth-visual-brand .auth-brand-mark,
+.auth-submit {
+  border-radius: 50%;
+  background: #793348 !important;
+  font-family: "Playfair Display", serif;
+}
+
+.auth-submit {
+  border-radius: 2px;
+  font-family: "DM Sans", sans-serif;
+}
+
+.auth-card h1,
+.auth-visual-copy h2,
+.auth-brand-name {
+  font-family: "Playfair Display", serif;
+}
+
+.auth-visual-copy h2 span {
+  color: #e0c49d !important;
+}
+
+.auth-form input:focus {
+  border-color: #793348 !important;
+  box-shadow: 0 0 0 3px rgba(121, 51, 72, .12) !important;
+}
+
+.password-toggle,
+.auth-switch a,
+.auth-local-reset a {
+  color: #793348 !important;
+}
