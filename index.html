@@ -74,24 +74,13 @@
       gap: 11px;
       justify-self: start;
     }
-    .brand-mark {
-      display: grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      color: white;
-      background: var(--maroon);
-      font-family: "Playfair Display", serif;
-      font-size: 22px;
+    .brand-logo {
+      display: block;
+      width: 108px;
+      height: auto;
+      max-height: 72px;
+      object-fit: contain;
     }
-    .brand-name {
-      color: var(--navy);
-      font-family: "Playfair Display", serif;
-      font-size: 21px;
-      letter-spacing: .015em;
-    }
-    .brand-name span { color: var(--maroon); }
     .main-nav {
       display: none;
     }
@@ -306,14 +295,17 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 0 0 4px;
-      border: 0;
-      border-bottom: 1px solid #c9b9b6;
-      color: var(--maroon);
-      background: none;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid var(--maroon);
+      color: white;
+      background: var(--maroon);
       font-size: 10px;
       font-weight: 700;
+      transition: background .2s, transform .2s;
     }
+    .text-link:hover { background: var(--maroon-dark); transform: translateY(-1px); }
     .text-link svg { width: 13px; height: 13px; }
     .category-row {
       display: flex;
@@ -501,75 +493,52 @@
       gap: 10px;
       min-height: 42px;
       padding: 0 17px;
-      border: 1px solid var(--navy);
-      color: var(--navy);
-      background: transparent;
+      border: 1px solid var(--maroon);
+      color: white;
+      background: var(--maroon);
       font-size: 10px;
       font-weight: 700;
       transition: .2s;
     }
-    .button-outline:hover { color: white; background: var(--navy); }
+    .button-outline:hover { color: white; background: var(--maroon-dark); }
     .button-outline svg { width: 14px; height: 14px; }
-    .newsletter {
-      padding: 66px 24px;
-      color: white;
-      background: var(--maroon);
-      text-align: center;
-    }
-    .newsletter .section-kicker { color: #e9cba5; }
-    .newsletter h2 {
-      margin: 0;
-      font-family: "Playfair Display", serif;
-      font-size: 32px;
-      font-weight: 500;
-    }
-    .newsletter p { margin: 10px 0 22px; color: rgba(255,255,255,.75); font-size: 11px; }
-    .newsletter-form {
-      display: flex;
-      width: min(100%, 390px);
-      height: 43px;
-      margin: auto;
-      background: white;
-    }
-    .newsletter-form input {
-      flex: 1;
-      min-width: 0;
-      padding: 0 14px;
-      border: 0;
-      outline: 0;
-      color: var(--ink);
-      font-size: 11px;
-    }
-    .newsletter-form button {
-      padding: 0 16px;
-      border: 0;
-      color: white;
-      background: var(--navy);
-      font-size: 10px;
-      font-weight: 700;
-    }
     .site-footer {
-      padding: 42px 34px 22px;
+      padding: 22px 34px 18px;
       color: rgba(255,255,255,.73);
       background: #102137;
     }
-    .footer-inner {
+    .footer-bottom {
       max-width: 1252px;
       margin: auto;
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 45px;
-    }
-    .footer-brand .brand-name { color: white; }
-    .footer-brand p { max-width: 280px; margin: 14px 0 0; font-size: 10px; line-height: 1.8; }
-    .footer-column h3 { margin: 3px 0 15px; color: white; font-size: 10px; }
-    .footer-column a { display: block; width: fit-content; margin: 10px 0; font-size: 10px; }
-    .footer-column a:hover { color: #e0c49d; }
-    .copyright {
-      max-width: 1252px;
-      margin: 36px auto 0;
-      padding-top: 17px;
+      padding-top: 14px;
       border-top: 1px solid rgba(255,255,255,.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .footer-brand .brand {
+      position: relative;
+      display: block;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .footer-brand .brand-logo {
+      position: absolute;
+      top: 0;
+      left: -29px;
+      width: 104px;
+      max-width: none;
+      max-height: none;
+    }
+    .footer-brand p { max-width: 260px; margin: 0; font-size: 9px; line-height: 1.5; }
+    .copyright {
+      margin: 0;
       color: rgba(255,255,255,.45);
       font-size: 9px;
     }
@@ -687,116 +656,7 @@
     .product-detail-seller span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
     .product-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
     .product-detail-actions button { min-height: 43px; padding: 0 10px; font-size: 10px; }
-    .profile-dialog {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      max-width: none;
-      max-height: none;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      border: 0;
-      color: var(--ink);
-      background: var(--paper);
-      box-shadow: none;
-    }
-    .profile-dialog form {
-      display: grid;
-      width: 100%;
-      height: 100%;
-      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-      margin: 0;
-    }
-    .profile-artwork {
-      position: relative;
-      display: flex;
-      min-width: 0;
-      align-items: flex-end;
-      overflow: hidden;
-      padding: clamp(28px, 5vw, 72px);
-      color: white;
-      background: var(--navy);
-    }
-    .profile-artwork::before {
-      position: absolute;
-      inset: 0;
-      content: "";
-      background: linear-gradient(180deg, rgba(15, 31, 51, .08) 25%, rgba(15, 31, 51, .86) 100%),
-        url("https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85") center / cover;
-    }
-    .profile-artwork-copy { position: relative; z-index: 1; max-width: 380px; }
-    .profile-artwork-copy p {
-      margin: 0 0 13px;
-      color: #e6c99e;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-    }
-    .profile-artwork-copy h2 {
-      margin: 0;
-      font-family: "Playfair Display", serif;
-      font-size: clamp(34px, 4vw, 54px);
-      font-weight: 500;
-      line-height: 1.12;
-    }
-    .profile-form-content {
-      min-width: 0;
-      height: 100%;
-      overflow-y: auto;
-      padding: clamp(28px, 5vw, 72px);
-    }
-    .auth-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      margin: 28px 0 24px;
-      border-bottom: 1px solid var(--line);
-    }
-    .auth-switch button {
-      min-height: 43px;
-      padding: 0 12px;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      color: var(--muted);
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .auth-switch button.active {
-      border-bottom-color: var(--maroon);
-      color: var(--maroon);
-    }
-    .auth-switch button:focus-visible { outline: 2px solid var(--maroon); outline-offset: -3px; }
-    .password-note { margin: -10px 0 18px; color: var(--muted); font-size: 10px; }
-    .profile-listings { margin-top: 40px; }
-    .profile-listings-head { margin-bottom: 17px; }
-    .profile-listings-head h3 { margin: 0; color: var(--navy); font-family: "Playfair Display", serif; font-size: 24px; font-weight: 500; }
-    .profile-listings-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
-    .profile-listings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
-    .profile-listing { min-width: 0; border: 1px solid var(--line); background: white; }
-    .profile-listing img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-    .profile-listing-info { padding: 11px; }
-    .profile-listing-seller { margin: 0 0 5px; color: var(--muted); font-size: 9px; }
-    .profile-listing h4 { margin: 0; color: var(--navy); font-size: 12px; line-height: 1.45; }
-    .profile-listing-price { margin: 8px 0 0; color: var(--maroon); font-size: 11px; font-weight: 700; }
-    .profile-dialog::backdrop, .chat-dialog::backdrop { background: rgba(13, 23, 35, .55); }
-    .account-field { display: grid; gap: 7px; margin: 19px 0; color: var(--navy); font-size: 11px; font-weight: 600; }
-    .account-field input, .account-field select, .account-field textarea, .chat-role-control select {
-      width: 100%;
-      min-height: 40px;
-      padding: 0 11px;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      outline-color: var(--maroon);
-      color: var(--ink);
-      background: white;
-      font-size: 11px;
-    }
-    .account-field textarea { min-height: 86px; padding: 10px 11px; resize: vertical; }
-    .account-submit { width: 100%; margin-top: 5px; }
+    .chat-dialog::backdrop { background: rgba(13, 23, 35, .55); }
     .chat-dialog {
       position: fixed;
       inset: 0;
@@ -837,9 +697,7 @@
     .chat-thread-head { min-height: 68px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
     .chat-thread-head h3 { margin: 0 0 3px; color: var(--navy); font-family: "Playfair Display", serif; font-size: 17px; font-weight: 500; }
     .chat-thread-head > div > span { color: var(--muted); font-size: 9px; }
-    .chat-role-control { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
-    .chat-role-control select { width: auto; min-height: 32px; padding: 0 8px; }
-    .chat-messages { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px; }
+    .chat-messages { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px; border: 1px solid #000; }
     .chat-empty { margin: auto; color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
     .chat-message-row { display: flex; justify-content: flex-start; }
     .chat-message-row.own { justify-content: flex-end; }
@@ -849,7 +707,7 @@
     .chat-message-row.own .chat-message-author { color: #e6c99e; }
     .chat-message-text { margin: 0; overflow-wrap: anywhere; font-size: 11px; line-height: 1.55; white-space: pre-wrap; }
     .chat-composer { display: flex; gap: 9px; padding: 13px 16px; border-top: 1px solid var(--line); }
-    .chat-composer input { flex: 1; min-width: 0; padding: 0 12px; border: 1px solid var(--line); outline-color: var(--maroon); font-size: 11px; }
+    .chat-composer input { flex: 1; min-width: 0; padding: 0 12px; border: 1px solid #000; outline-color: var(--maroon); font-size: 11px; }
     .chat-composer .button-primary { min-height: 40px; }
     @media (max-width: 900px) {
       .header-main { padding: 0 22px; gap: 16px; }
@@ -857,14 +715,12 @@
       .hero-inner, .benefits, .section { padding-left: 24px; padding-right: 24px; }
       .hero-image { left: 25%; }
       .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 15px; }
-      .footer-inner { gap: 25px; }
     }
     @media (max-width: 680px) {
       .announcement { font-size: 9px; }
       .header-main { height: 65px; grid-template-columns: 1fr auto; gap: 8px; padding: 0 12px; }
       .brand { gap: 6px; }
-      .brand-mark { width: 30px; height: 30px; font-size: 19px; }
-      .brand-name { font-size: 17px; }
+      .brand-logo { width: 92px; max-height: 60px; }
       .header-actions { gap: 6px; }
       .search-wrap { width: 80px; padding: 0 6px; gap: 5px; }
       .search-wrap input { display: block; font-size: 9px; }
@@ -898,11 +754,6 @@
       .story-image { min-height: 230px; }
       .story-copy { padding: 35px 24px 40px; }
       .story-copy h2 { font-size: 33px; }
-      .profile-dialog form { grid-template-columns: minmax(0, 1fr); grid-template-rows: 165px minmax(0, 1fr); }
-      .profile-artwork { min-height: 0; padding: 20px 22px; }
-      .profile-artwork-copy h2 { font-size: 29px; }
-      .profile-artwork-copy p { margin-bottom: 6px; font-size: 8px; }
-      .profile-form-content { height: auto; min-height: 0; padding: 24px 20px; }
       .product-detail-content { grid-template-columns: 1fr; gap: 14px; padding: 0 18px 22px; }
       .product-detail-image { max-height: 38vh; min-height: 210px; }
       .product-detail-copy { padding: 0; }
@@ -916,22 +767,14 @@
       .conversation-list { display: flex; overflow-x: auto; overflow-y: hidden; }
       .conversation-button { flex: 0 0 145px; }
       .chat-thread-head { flex-wrap: wrap; padding: 9px 12px; }
-      .chat-role-control { gap: 5px; }
-      .chat-role-control select { min-height: 30px; }
       .chat-messages { padding: 13px; }
       .chat-composer { padding: 10px; }
-      .newsletter { padding: 52px 18px; }
-      .newsletter h2 { font-size: 28px; }
       .site-footer { padding: 35px 22px 20px; }
-      .footer-inner { grid-template-columns: 1fr 1fr; gap: 25px 18px; }
-      .footer-brand { grid-column: 1 / -1; }
-      .copyright { margin-top: 26px; }
+      .footer-bottom { align-items: flex-start; flex-direction: column; gap: 12px; }
     }
     @media (max-width: 360px) {
       .header-main { gap: 4px; padding: 0 10px; }
       .brand { gap: 5px; }
-      .brand-mark { width: 28px; height: 28px; font-size: 18px; }
-      .brand-name { font-size: 15px; }
       .header-actions { gap: 4px; }
       .search-wrap { width: 60px; padding: 0 5px; gap: 4px; }
       .search-wrap input { font-size: 8px; }
@@ -948,8 +791,7 @@
   <header class="site-header">
     <div class="header-main">
       <a class="brand" href="#" aria-label="SecondSpace beranda">
-        <span class="brand-mark">S</span>
-        <span class="brand-name">secondspace<span>.</span></span>
+        <img class="brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <nav class="main-nav" aria-label="Navigasi utama" data-i18n-aria="mainNav">
         <a href="#products" data-i18n="shopAll">Shop all</a>
@@ -977,7 +819,7 @@
     </div>
   </header>
 
-  <main>
+  <main data-user-profile="__USER_PROFILE_JSON__" data-user-csrf-token="__USER_CSRF_TOKEN__">
     <section class="hero" aria-label="Koleksi pilihan" data-i18n-aria="featuredCollection">
       <div class="hero-image" role="img" aria-label="Koleksi gaya hidup pilihan" data-i18n-aria="lifestyleCollection"></div>
       <div class="hero-inner">
@@ -1048,28 +890,16 @@
       </div>
     </section>
 
-    <section class="newsletter">
-      <p class="section-kicker" data-i18n="newsletterKicker">A good thing in your inbox</p>
-      <h2 data-i18n="newsletterTitle">Stay in the know.</h2>
-      <p data-i18n="newsletterDescription">New finds, thoughtful stories, and a little treat for signing up.</p>
-      <form class="newsletter-form" id="newsletter-form">
-        <input type="email" placeholder="Your email address" data-i18n-placeholder="emailPlaceholder" aria-label="Alamat email" data-i18n-aria="emailAddress" required>
-        <button type="submit" data-i18n="subscribe">COUNT ME IN</button>
-      </form>
-    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
+    <div class="footer-bottom">
+      <div class="copyright" data-i18n="copyright">2026 © SecondSpace. Barang lama, ruang baru.</div>
       <div class="footer-brand">
-        <a class="brand" href="#" aria-label="SecondSpace beranda"><span class="brand-mark">S</span><span class="brand-name">secondspace<span>.</span></span></a>
+        <a class="brand" href="#" aria-label="SecondSpace beranda"><img class="brand-logo" src="secondspace-logo.png" alt=""></a>
         <p data-i18n="footerDescription">A considered marketplace for thoughtful things and the people who make them.</p>
       </div>
-      <div class="footer-column"><h3 data-i18n="explore">Explore</h3><a href="#products" data-i18n="shopAll">Shop all</a><a href="#products" data-i18n="newArrivals">New arrivals</a><a href="#products" data-i18n="ourMakers">Our makers</a></div>
-      <div class="footer-column"><h3 data-i18n="help">Help</h3><a href="#story" data-i18n="shippingReturns">Shipping &amp; returns</a><a href="#story" data-i18n="faqs">FAQs</a><a href="#story" data-i18n="getInTouch">Get in touch</a></div>
-      <div class="footer-column"><h3 data-i18n="followAlong">Follow along</h3><a href="#story">Instagram</a><a href="#story">Pinterest</a><a href="#story" data-i18n="journal">Journal</a></div>
     </div>
-    <div class="copyright" data-i18n="copyright">© 2025 SecondSpace. Made for finding the good things.</div>
   </footer>
 
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
@@ -1117,98 +947,6 @@
     </div>
     <div class="product-detail-content" id="product-detail-content"></div>
   </dialog>
-  <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
-    <form id="profile-form">
-      <aside class="profile-artwork" aria-hidden="true">
-        <div class="profile-artwork-copy">
-          <p data-i18n="authArtworkKicker">SecondSpace community</p>
-          <h2 data-i18n="authArtworkTitle">Temukan ruang untuk hal baik.</h2>
-        </div>
-      </aside>
-      <div class="profile-form-content">
-        <div class="rating-dialog-head">
-          <div>
-            <h2 id="profile-title" data-i18n="profileTitle">My profile</h2>
-            <p id="profile-description" data-i18n="profileDescription">Manage your local profile for the SecondSpace demo.</p>
-          </div>
-          <button class="close-button" id="close-profile" type="button" aria-label="Close profile" data-i18n-aria="closeProfile">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </div>
-        <div class="auth-switch" id="auth-switch" role="group" aria-label="Pilih masuk atau daftar" data-i18n-aria="authMode">
-          <button type="button" class="active" id="login-mode-button" data-auth-mode="login" aria-pressed="true" data-i18n="loginMode">Masuk</button>
-          <button type="button" id="register-mode-button" data-auth-mode="register" aria-pressed="false" data-i18n="registerMode">Daftar</button>
-        </div>
-        <section id="login-fields" hidden>
-          <label class="account-field">
-            <span data-i18n="profileEmail">Email</span>
-            <input id="login-email" type="email" maxlength="120" autocomplete="email" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="password">Kata sandi</span>
-            <input id="login-password" type="password" autocomplete="current-password" required>
-          </label>
-          <button class="button-primary account-submit" id="login-submit" type="submit" data-i18n="loginMode">Masuk</button>
-        </section>
-        <section id="registration-passwords" hidden>
-          <label class="account-field">
-            <span data-i18n="password">Kata sandi</span>
-            <input id="register-password" type="password" minlength="8" autocomplete="new-password" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="confirmPassword">Konfirmasi kata sandi</span>
-            <input id="register-password-confirm" type="password" minlength="8" autocomplete="new-password" required>
-          </label>
-          <p class="password-note" data-i18n="passwordRequirements">Gunakan minimal 8 karakter.</p>
-        </section>
-        <section id="profile-fields" hidden>
-          <label class="account-field">
-            <span data-i18n="profileName">Name</span>
-            <input id="profile-name" type="text" maxlength="60" placeholder="Your name" data-i18n-placeholder="profileNamePlaceholder" autocomplete="name" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileEmail">Email</span>
-            <input id="profile-email" type="email" maxlength="120" autocomplete="email" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileRole">I use SecondSpace as a</span>
-            <select id="profile-role" required>
-              <option value="buyer" data-i18n="buyerRole">Buyer</option>
-              <option value="seller" data-i18n="sellerRole">Seller</option>
-            </select>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileCampus">University / campus</span>
-            <input id="profile-campus" type="text" maxlength="100" placeholder="e.g. University of Indonesia" data-i18n-placeholder="profileCampusPlaceholder" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileProgram">Faculty / study program</span>
-            <input id="profile-program" type="text" maxlength="100" placeholder="e.g. Faculty of Engineering · Informatics" data-i18n-placeholder="profileProgramPlaceholder" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileEntryYear">Year enrolled</span>
-            <input id="profile-entry-year" type="number" min="1980" step="1" inputmode="numeric" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileCampusCity">Campus city</span>
-            <input id="profile-campus-city" type="text" maxlength="80" placeholder="e.g. Bandung" data-i18n-placeholder="profileCampusCityPlaceholder" required>
-          </label>
-          <label class="account-field">
-            <span data-i18n="profileBio">About me</span>
-            <textarea id="profile-bio" maxlength="240" rows="3" placeholder="A short introduction about yourself" data-i18n-placeholder="profileBioPlaceholder"></textarea>
-          </label>
-          <button class="button-primary account-submit" id="profile-submit" type="submit" data-i18n="registerMode">Daftar</button>
-          <section class="profile-listings" aria-labelledby="profile-listings-title">
-            <div class="profile-listings-head">
-              <h3 id="profile-listings-title" data-i18n="profileListingsTitle">Items currently for sale</h3>
-              <p data-i18n="profileListingsDescription">Browse items currently available from SecondSpace sellers.</p>
-            </div>
-            <div class="profile-listings-grid" id="profile-listings"></div>
-          </section>
-        </section>
-      </div>
-    </form>
-  </dialog>
   <dialog class="chat-dialog" id="chat-dialog" aria-labelledby="messages-title">
     <div class="chat-layout">
       <aside class="chat-sidebar">
@@ -1227,13 +965,6 @@
             <h3 id="chat-seller-title"></h3>
             <span data-i18n="chatSellerLabel">Seller</span>
           </div>
-          <label class="chat-role-control">
-            <span data-i18n="chatRoleLabel">Send messages as</span>
-            <select id="chat-role-select" aria-label="Kirim pesan sebagai" data-i18n-aria="chatRoleLabel">
-              <option value="buyer" data-i18n="buyerRole">Buyer</option>
-              <option value="seller" data-i18n="sellerRole">Seller</option>
-            </select>
-          </label>
         </div>
         <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="chat-form">
@@ -1266,14 +997,8 @@
         categoryFilter: "Filter kategori", allPieces: "Semua produk",
         storyKicker: "Barang lama, ruang baru", storyTitle: "Masih layak.<br>Siap dipakai lagi.",
         storyDescription: "SecondSpace memudahkan jual beli barang bekas antar mahasiswa, memperpanjang usia pakai barang, dan mengurangi barang terbuang. Transaksi dilakukan secara COD (Cash on Delivery): penjual dan pembeli menyepakati lokasi bertemu, lalu pembayaran dilakukan langsung saat serah terima agar prosesnya praktis, mudah, dan nyaman.",
-        getToKnowUs: "Tentang SecondSpace", newsletterKicker: "Temukan barang untuk cerita berikutnya",
-        newsletterTitle: "Pakai lagi, manfaatkan lebih lama.", newsletterDescription: "Jelajahi barang bekas layak pakai dan temukan pemilik berikutnya.",
-        emailPlaceholder: "Alamat email kamu", emailAddress: "Alamat email", subscribe: "DAFTAR SEKARANG",
         footerDescription: "Marketplace barang bekas antar mahasiswa. Beri barang layak pakai ruang dan pemilik baru.",
-        explore: "Jelajahi", newArrivals: "Barang terbaru", ourMakers: "Penjual mahasiswa",
-        help: "Bantuan", shippingReturns: "Pengiriman & pengembalian", faqs: "Tanya jawab", getInTouch: "Hubungi kami",
-        followAlong: "Ikuti kami", journal: "Jurnal",
-        copyright: "© 2025 SecondSpace. Barang lama, ruang baru.",
+        copyright: "2026 © SecondSpace. Barang lama, ruang baru.",
         shoppingBag: "Keranjang belanja", yourBag: "Keranjangmu", closeCart: "Tutup keranjang",
         subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): sepakati lokasi lewat chat penjual, lalu bayar saat bertemu.",
         checkout: "Cara transaksi COD",
@@ -1290,7 +1015,7 @@
         noResults: "Belum ada produk yang cocok. Coba kata kunci atau kategori lain.",
         viewDetails: "Lihat detail", closeProductDetails: "Tutup detail barang",
         productCondition: "Kondisi", productDescription: "Deskripsi", sellerInformation: "Informasi penjual",
-        contactSeller: "Chat penjual", addToBagDetail: "Tambah ke keranjang",
+        contactSeller: "Pesan", addToBagDetail: "Tambah ke keranjang",
         productConditions: { LikeNew: "Seperti baru", Excellent: "Sangat baik", Good: "Baik" },
         productDescriptions: {
           1: "Kemeja linen ringan dengan potongan santai, nyaman dipakai sehari-hari dan mudah dipadukan.",
@@ -1308,11 +1033,10 @@
         emptyCart: "Keranjangmu menanti sesuatu yang istimewa.<br>Yuk, temukan favoritmu.",
         addedToBag: "ditambahkan ke keranjang", addToWishlist: "Sukai dan masukkan ke keranjang",
         removeFromWishlist: "Hapus dari favorit dan keranjang", savedWishlist: "Disukai dan masuk keranjang",
-        removedWishlist: "Dihapus dari favorit dan keranjang", cartSellerChat: "Chat penjual: {seller}",
+        removedWishlist: "Dihapus dari favorit dan keranjang", cartSellerChat: "Pesan: {seller}",
         decreaseQuantity: "Kurangi jumlah", increaseQuantity: "Tambah jumlah",
         remove: "Hapus", emptyBagToast: "Keranjangmu masih kosong — yuk, cari sesuatu yang istimewa.",
         checkoutToast: "Chat penjual untuk menyepakati lokasi bertemu. Pembayaran COD dilakukan langsung saat serah terima barang.",
-        newsletterToast: "Kamu sudah terdaftar. Nantikan kabar dari kami!",
         rateSellerTitle: "Beri rating penjual", seller: "Penjual", reviews: "ulasan",
         rateSellerAria: "Beri rating untuk penjual {seller}, saat ini {rating} dari 5 berdasarkan {count} ulasan",
         closeRating: "Tutup formulir rating", chooseRating: "Pilih rating bintang",
@@ -1321,48 +1045,23 @@
         ratingThanks: "Terima kasih! Ratingmu untuk {seller} sudah dikirim.",
         ratingLoadError: "Rating tersimpan tidak dapat dimuat. Rating awal ditampilkan.",
         ratingSaveError: "Rating gagal disimpan. Coba lagi.",
-        authArtworkKicker: "Komunitas SecondSpace", authArtworkTitle: "Temukan ruang untuk hal baik.",
-        homeMenu: "Beranda", profileMenu: "Profil", loginMenu: "Masuk / Daftar", logoutMenu: "Keluar", loginContinue: "Masuk",
-        authMode: "Pilih masuk atau daftar", loginMode: "Masuk", registerMode: "Daftar",
-        profileTitle: "Profil saya", loginTitle: "Masuk", registerTitle: "Buat akun",
-        profileDescription: "Mode demo: profil disimpan di browser ini.",
-        loginDescription: "Masuk dengan email dan kata sandi akun SecondSpace kamu.",
-        registerDescription: "Buat akun dan lengkapi data diri untuk profil SecondSpace kamu.",
-        chatLoginDescription: "Masuk atau daftar terlebih dahulu untuk chat dengan penjual.",
-        password: "Kata sandi", confirmPassword: "Ulangi kata sandi",
-        passwordRequirements: "Gunakan minimal 8 karakter.",
-        passwordMismatch: "Konfirmasi kata sandi tidak cocok.",
-        accountExists: "Email ini sudah terdaftar. Silakan masuk.",
-        accountNotFound: "Akun tidak ditemukan. Periksa email atau daftar terlebih dahulu.",
-        invalidLogin: "Email atau kata sandi salah.",
-        accountLoadError: "Data akun demo gagal dimuat.",
-        accountSaveError: "Data akun gagal disimpan. Coba lagi.",
-        authUnavailable: "Fitur kata sandi aman tidak tersedia di browser ini.",
-        registrationSuccess: "Akun berhasil dibuat. Kamu sudah masuk.",
-        profileName: "Nama", profileNamePlaceholder: "Nama kamu", profileEmail: "Email", profileRole: "Saya menggunakan SecondSpace sebagai",
-        profileCampus: "Universitas / kampus", profileCampusPlaceholder: "Contoh: Universitas Indonesia",
-        profileProgram: "Fakultas / program studi", profileProgramPlaceholder: "Contoh: Fakultas Teknik · Informatika",
-        profileEntryYear: "Tahun masuk", profileCampusCity: "Kota kampus", profileCampusCityPlaceholder: "Contoh: Bandung",
-        profileBio: "Tentang saya", profileBioPlaceholder: "Perkenalan singkat tentang dirimu",
-        profileGuest: "Pengunjung",
-        profileListingsTitle: "Barang yang sedang dijual",
-        profileListingsDescription: "Lihat barang yang tersedia dari para penjual SecondSpace.",
-        buyerRole: "Pembeli", sellerRole: "Penjual", saveProfile: "Simpan profil",
-        profileSaved: "Profil berhasil disimpan.", loginSuccess: "Berhasil masuk.",
-        loggedOut: "Kamu sudah keluar.", profileLoadError: "Profil lokal gagal dimuat.",
+        homeMenu: "Beranda", profileMenu: "Profil", loginMenu: "Masuk/Daftar", logoutMenu: "Keluar",
+        profileGuest: "Pengunjung", buyerRole: "Pembeli", sellerRole: "Penjual",
+        logoutUnavailable: "Sesi tidak dapat ditutup dengan aman. Muat ulang halaman dan coba lagi.",
+        profileLoadError: "Profil lokal gagal dimuat.",
         profileSaveError: "Profil gagal disimpan. Coba lagi.",
-        chatMenu: "Chat dengan penjual", messagesTitle: "Pesan",
+        chatMenu: "Pesan", messagesTitle: "Pesan",
         chatDemoNote: "Mode demo: percakapan disimpan di browser ini dan tidak dikirim ke penjual sungguhan.",
         conversationPreview: "Mulai percakapan",
         conversationList: "Daftar percakapan",
-        chatRoleLabel: "Kirim pesan sebagai", chatSellerLabel: "Penjual",
+        chatSellerLabel: "Penjual",
         messagePlaceholder: "Tulis pesan...", messageLabel: "Tulis pesan", sendMessage: "Kirim",
         emptyConversation: "Belum ada pesan. Mulai percakapan dengan penjual ini.",
         chatMessageLoadError: "Pesan tersimpan tidak dapat dimuat.",
         chatMessageSaveError: "Pesan gagal disimpan. Coba lagi.",
         chatMessageRequired: "Tulis pesan terlebih dahulu.",
         chatMessageTooLong: "Pesan maksimal 500 karakter.",
-        closeProfile: "Tutup profil", closeChat: "Tutup chat"
+        closeChat: "Tutup chat"
       },
       en: {
         pageTitle: "SecondSpace — Old things, new space",
@@ -1383,14 +1082,8 @@
         categoryFilter: "Filter by category", allPieces: "All pieces",
         storyKicker: "Old things, new space", storyTitle: "Still useful.<br>Ready to be loved again.",
         storyDescription: "SecondSpace helps students trade pre-loved items, extend their useful life, and reduce waste. Transactions use COD (Cash on Delivery): buyer and seller agree on a meeting place, then pay in person when the item is handed over for an easier, more convenient exchange.",
-        getToKnowUs: "About SecondSpace", newsletterKicker: "Find something for its next story",
-        newsletterTitle: "Reuse it. Make it last.", newsletterDescription: "Explore quality pre-loved goods and find their next owner.",
-        emailPlaceholder: "Your email address", emailAddress: "Email address", subscribe: "COUNT ME IN",
         footerDescription: "A student-to-student secondhand marketplace. Give useful goods a new space and owner.",
-        explore: "Explore", newArrivals: "New finds", ourMakers: "Student sellers",
-        help: "Help", shippingReturns: "Shipping & returns", faqs: "FAQs", getInTouch: "Get in touch",
-        followAlong: "Follow along", journal: "Journal",
-        copyright: "© 2025 SecondSpace. Old things, new space.",
+        copyright: "2026 © SecondSpace. Old things, new space.",
         shoppingBag: "Shopping bag", yourBag: "Your bag", closeCart: "Close shopping bag",
         subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): agree on a meeting place in seller chat, then pay in person.",
         checkout: "COD instructions",
@@ -1407,7 +1100,7 @@
         noResults: "No finds just yet. Try another search or category.",
         viewDetails: "View details", closeProductDetails: "Close product details",
         productCondition: "Condition", productDescription: "Description", sellerInformation: "Seller information",
-        contactSeller: "Chat with seller", addToBagDetail: "Add to bag",
+        contactSeller: "Chat", addToBagDetail: "Add to bag",
         productConditions: { LikeNew: "Like new", Excellent: "Excellent", Good: "Good" },
         productDescriptions: {
           1: "A lightweight linen shirt with a relaxed fit, made for everyday comfort and easy styling.",
@@ -1425,11 +1118,10 @@
         emptyCart: "Your bag is waiting for something lovely.<br>Go find a favourite.",
         addedToBag: "added to your bag", addToWishlist: "Like and add to bag",
         removeFromWishlist: "Remove from likes and bag", savedWishlist: "Liked and added to your bag",
-        removedWishlist: "Removed from likes and bag", cartSellerChat: "Chat with seller: {seller}",
+        removedWishlist: "Removed from likes and bag", cartSellerChat: "Chat: {seller}",
         decreaseQuantity: "Decrease quantity", increaseQuantity: "Increase quantity",
         remove: "Remove", emptyBagToast: "Your bag is empty — find something lovely first.",
         checkoutToast: "Chat with the seller to agree on a meeting place. Pay in person when the item is handed over.",
-        newsletterToast: "You're on the list. Keep an eye on your inbox!",
         rateSellerTitle: "Rate this seller", seller: "Seller", reviews: "reviews",
         rateSellerAria: "Rate {seller}, currently {rating} out of 5 from {count} reviews",
         closeRating: "Close rating form", chooseRating: "Choose a star rating",
@@ -1438,48 +1130,23 @@
         ratingThanks: "Thank you! Your rating for {seller} has been submitted.",
         ratingLoadError: "Saved ratings could not be loaded. Showing the original ratings.",
         ratingSaveError: "Your rating could not be saved. Please try again.",
-        authArtworkKicker: "The SecondSpace community", authArtworkTitle: "Make room for good things.",
-        homeMenu: "Home", profileMenu: "Profile", loginMenu: "Log in / Sign up", logoutMenu: "Log out", loginContinue: "Log in",
-        authMode: "Choose log in or sign up", loginMode: "Log in", registerMode: "Sign up",
-        profileTitle: "My profile", loginTitle: "Log in", registerTitle: "Create an account",
-        profileDescription: "Demo mode: your profile is saved in this browser.",
-        loginDescription: "Log in with your SecondSpace account email and password.",
-        registerDescription: "Create an account and complete your details for your SecondSpace profile.",
-        chatLoginDescription: "Please log in or sign up first to chat with a seller.",
-        password: "Password", confirmPassword: "Confirm password",
-        passwordRequirements: "Use at least 8 characters.",
-        passwordMismatch: "The passwords do not match.",
-        accountExists: "This email is already registered. Please log in.",
-        accountNotFound: "Account not found. Check your email or sign up first.",
-        invalidLogin: "The email or password is incorrect.",
-        accountLoadError: "Could not load demo account data.",
-        accountSaveError: "Could not save your account. Please try again.",
-        authUnavailable: "Secure password handling is unavailable in this browser.",
-        registrationSuccess: "Your account has been created and you are now signed in.",
-        profileName: "Name", profileNamePlaceholder: "Your name", profileEmail: "Email", profileRole: "I use SecondSpace as a",
-        profileCampus: "University / campus", profileCampusPlaceholder: "e.g. University of Indonesia",
-        profileProgram: "Faculty / study program", profileProgramPlaceholder: "e.g. Faculty of Engineering · Informatics",
-        profileEntryYear: "Year enrolled", profileCampusCity: "Campus city", profileCampusCityPlaceholder: "e.g. Bandung",
-        profileBio: "About me", profileBioPlaceholder: "A short introduction about yourself",
-        profileGuest: "Guest",
-        profileListingsTitle: "Items currently for sale",
-        profileListingsDescription: "Browse items currently available from SecondSpace sellers.",
-        buyerRole: "Buyer", sellerRole: "Seller", saveProfile: "Save profile",
-        profileSaved: "Profile saved.", loginSuccess: "Signed in.",
-        loggedOut: "You have logged out.", profileLoadError: "Could not load the local profile.",
+        homeMenu: "Home", profileMenu: "Profile", loginMenu: "Log in / Sign up", logoutMenu: "Log out",
+        profileGuest: "Guest", buyerRole: "Buyer", sellerRole: "Seller",
+        logoutUnavailable: "Your session could not be closed securely. Reload the page and try again.",
+        profileLoadError: "Could not load the local profile.",
         profileSaveError: "Could not save your profile. Please try again.",
-        chatMenu: "Chat with sellers", messagesTitle: "Messages",
+        chatMenu: "Chat", messagesTitle: "Messages",
         chatDemoNote: "Demo mode: conversations are saved in this browser and are not sent to real sellers.",
         conversationPreview: "Start a conversation",
         conversationList: "Conversation list",
-        chatRoleLabel: "Send messages as", chatSellerLabel: "Seller",
+        chatSellerLabel: "Seller",
         messagePlaceholder: "Write a message...", messageLabel: "Write a message", sendMessage: "Send",
         emptyConversation: "No messages yet. Start a conversation with this seller.",
         chatMessageLoadError: "Could not load saved messages.",
         chatMessageSaveError: "Could not save your message. Please try again.",
         chatMessageRequired: "Write a message first.",
         chatMessageTooLong: "Messages must be 500 characters or fewer.",
-        closeProfile: "Close profile", closeChat: "Close chat"
+        closeChat: "Close chat"
       }
     };
     const sellers = {
@@ -1489,7 +1156,6 @@
       sora: { name: "Sora Goods", rating: 4.7, reviewCount: 62 }
     };
     const sellerRatingsStorageKey = "secondspace-seller-ratings";
-    const demoAccountsStorageKey = "secondspace-demo-accounts";
     const products = [
       { id: 1, title: "Linen Sunday Shirt", category: "Clothing", sellerId: "nara", price: 489000, oldPrice: 620000, condition: "LikeNew", label: "Bestseller", image: "photo-1598554747436-c9293d6a588f" },
       { id: 2, title: "Sculpted Ceramic Vase", category: "Dorm supplies", sellerId: "rupa", price: 375000, condition: "Excellent", label: "Handmade", image: "photo-1578500494198-246f612d3b3d" },
@@ -1506,7 +1172,6 @@
     const state = {
       category: "All", search: "", cart: {}, favourites: new Set(), language: "id",
       selectedSeller: null, selectedRating: 0, selectedProduct: null, activeChatSeller: "nara",
-      pendingChatRequested: false, pendingChatSeller: null, authMode: "login",
       profile: { name: "", email: "", role: "buyer", campus: "", studyProgram: "", entryYear: "", campusCity: "", bio: "", isAuthenticated: false }, chatMessages: {}
     };
     const t = key => translations[state.language][key];
@@ -1570,6 +1235,34 @@
 
     function loadProfile() {
       try {
+        const serverProfileData = document.querySelector("main").dataset.userProfile;
+        if (serverProfileData.startsWith("{")) {
+          const profile = JSON.parse(serverProfileData);
+          if (!profile || typeof profile.name !== "string" || typeof profile.email !== "string" ||
+              (profile.role !== "buyer" && profile.role !== "seller") ||
+              typeof profile.campus !== "string" || typeof profile.studyProgram !== "string" ||
+              typeof profile.entryYear !== "string" || typeof profile.campusCity !== "string" ||
+              typeof profile.bio !== "string" || profile.isAuthenticated !== true) {
+            throw new Error("Server profile data is invalid.");
+          }
+          if (profile.entryYear && (!/^\d{4}$/.test(profile.entryYear) ||
+              Number(profile.entryYear) < 1980 || Number(profile.entryYear) > new Date().getFullYear())) {
+            throw new Error("Server profile entry year is invalid.");
+          }
+          state.profile = {
+            name: profile.name.trim().slice(0, 60) || t("profileGuest"),
+            email: profile.email.slice(0, 120),
+            role: profile.role,
+            campus: profile.campus.slice(0, 100),
+            studyProgram: profile.studyProgram.slice(0, 100),
+            entryYear: profile.entryYear,
+            campusCity: profile.campusCity.slice(0, 80),
+            bio: profile.bio.slice(0, 240),
+            isAuthenticated: true
+          };
+          return;
+        }
+
         const stored = localStorage.getItem("secondspace-profile");
         if (!stored) return;
         const profile = JSON.parse(stored);
@@ -1592,9 +1285,7 @@
           entryYear,
           campusCity: (profile.campusCity || "").slice(0, 80),
           bio: (profile.bio || "").slice(0, 240),
-          isAuthenticated: profile.isAuthenticated === undefined
-            ? Boolean(profile.name.trim())
-            : profile.isAuthenticated
+          isAuthenticated: false
         };
       } catch (error) {
         console.error("Could not load local profile.", error);
@@ -1613,109 +1304,25 @@
       return true;
     }
 
-    function loadDemoAccounts() {
-      try {
-        const stored = localStorage.getItem(demoAccountsStorageKey);
-        if (!stored) return {};
-        const data = JSON.parse(stored);
-        if (!data || data.version !== 1 || !data.accounts ||
-            typeof data.accounts !== "object" || Array.isArray(data.accounts)) {
-          throw new Error("Saved demo accounts have an invalid format.");
-        }
-        Object.entries(data.accounts).forEach(([email, account]) => {
-          if (!account || account.email !== email ||
-              !/^[a-f0-9]{32}$/i.test(account.salt) ||
-              !/^[a-f0-9]{64}$/i.test(account.passwordHash) ||
-              !account.profile || typeof account.profile.name !== "string" ||
-              typeof account.profile.email !== "string" ||
-              account.profile.email.trim().toLowerCase() !== email ||
-              (account.profile.role !== "buyer" && account.profile.role !== "seller")) {
-            throw new Error("Saved demo account data is invalid.");
-          }
-        });
-        return data.accounts;
-      } catch (error) {
-        console.error("Could not load demo accounts.", error);
-        showToast(t("accountLoadError"));
-        return null;
-      }
-    }
-
-    function saveDemoAccounts(accounts) {
-      try {
-        localStorage.setItem(demoAccountsStorageKey, JSON.stringify({ version: 1, accounts }));
-      } catch (error) {
-        console.error("Could not save demo accounts.", error);
-        showToast(t("accountSaveError"));
-        return false;
-      }
-      return true;
-    }
-
-    function createPasswordSalt() {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error("Secure password hashing is unavailable in this browser.");
-      }
-      return Array.from(window.crypto.getRandomValues(new Uint8Array(16)),
-        byte => byte.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function hashPassword(password, saltHex) {
-      const salt = new Uint8Array(saltHex.match(/.{2}/g).map(byte => parseInt(byte, 16)));
-      const key = await window.crypto.subtle.importKey(
-        "raw",
-        new TextEncoder().encode(password),
-        "PBKDF2",
-        false,
-        ["deriveBits"]
-      );
-      const bits = await window.crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
-        key,
-        256
-      );
-      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, "0")).join("");
-    }
-
-    function saveAuthenticatedProfile(profile) {
-      const accounts = loadDemoAccounts();
-      if (!accounts) return false;
-      const previousEmail = state.profile.email.trim().toLowerCase();
-      const nextEmail = profile.email.trim().toLowerCase();
-      const account = accounts[previousEmail];
-      let updatedAccounts = accounts;
-      if (account) {
-        if (nextEmail !== previousEmail && accounts[nextEmail]) {
-          showToast(t("accountExists"));
-          return false;
-        }
-        updatedAccounts = { ...accounts };
-        delete updatedAccounts[previousEmail];
-        updatedAccounts[nextEmail] = { ...account, email: nextEmail, profile };
-        if (!saveDemoAccounts(updatedAccounts)) return false;
-      }
-      if (!saveProfile(profile)) {
-        if (account) saveDemoAccounts(accounts);
-        return false;
-      }
-      return true;
-    }
-
-    function completeAuthentication(profile, messageKey) {
-      state.profile = profile;
-      const shouldOpenChat = state.pendingChatRequested;
-      const requestedSeller = state.pendingChatSeller;
-      clearPendingChatRequest();
-      document.getElementById("profile-dialog").close();
-      showToast(t(messageKey));
-      if (shouldOpenChat) openChatDialog(requestedSeller);
-    }
-
     function logOut() {
-      const profile = { ...state.profile, isAuthenticated: false };
-      if (!saveProfile(profile)) return;
-      state.profile = profile;
-      showToast(t("loggedOut"));
+      const csrfToken = document.querySelector("main").dataset.userCsrfToken;
+      if (!/^[a-f0-9]{64}$/.test(csrfToken)) {
+        console.error("Could not log out because the session token is unavailable.");
+        showToast(t("logoutUnavailable"));
+        return;
+      }
+
+      const form = document.createElement("form");
+      form.method = "post";
+      form.action = "logout.php";
+      form.hidden = true;
+      const token = document.createElement("input");
+      token.type = "hidden";
+      token.name = "csrf_token";
+      token.value = csrfToken;
+      form.appendChild(token);
+      document.body.appendChild(form);
+      form.submit();
     }
 
     function loadChatMessages() {
@@ -1770,7 +1377,6 @@
       document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
         element.placeholder = language[element.dataset.i18nPlaceholder];
       });
-      updateProfileHeading();
       document.querySelectorAll(".rating-star").forEach(button => {
         const rating = Number(button.dataset.ratingValue);
         const unit = state.language === "id" ? "bintang" : rating === 1 ? "star" : "stars";
@@ -1783,51 +1389,7 @@
       }
       renderProducts();
       if (state.selectedProduct) renderProductDetail();
-      renderProfileListings();
       updateCart();
-    }
-
-    function setAuthMode(mode) {
-      state.authMode = state.profile.isAuthenticated ? "profile" : mode;
-      const isLogin = state.authMode === "login";
-      const isRegister = state.authMode === "register";
-      const isProfile = state.authMode === "profile";
-      [
-        ["login-fields", isLogin],
-        ["registration-passwords", isRegister],
-        ["profile-fields", isRegister || isProfile]
-      ].forEach(([id, visible]) => {
-        const section = document.getElementById(id);
-        section.hidden = !visible;
-        section.querySelectorAll("input, select, textarea, button").forEach(control => {
-          control.disabled = !visible;
-        });
-      });
-      document.getElementById("auth-switch").hidden = isProfile;
-      document.getElementById("profile-listings").closest(".profile-listings").hidden = !isProfile;
-      document.querySelectorAll("[data-auth-mode]").forEach(button => {
-        const selected = button.dataset.authMode === state.authMode;
-        button.classList.toggle("active", selected);
-        button.setAttribute("aria-pressed", String(selected));
-      });
-      document.getElementById("login-submit").hidden = !isLogin;
-      document.getElementById("profile-submit").textContent = t(isProfile ? "saveProfile" : "registerMode");
-      document.getElementById("login-submit").textContent = t("loginMode");
-      updateProfileHeading();
-    }
-
-    function updateProfileHeading() {
-      const mode = state.authMode;
-      const titleKey = mode === "profile" ? "profileTitle" : mode === "register" ? "registerTitle" : "loginTitle";
-      const descriptionKey = mode === "profile"
-        ? "profileDescription"
-        : mode === "register"
-          ? "registerDescription"
-          : state.pendingChatRequested ? "chatLoginDescription" : "loginDescription";
-      document.getElementById("profile-title").textContent = t(titleKey);
-      document.getElementById("profile-description").textContent = t(descriptionKey);
-      document.getElementById("profile-submit").textContent = t(mode === "profile" ? "saveProfile" : "registerMode");
-      document.getElementById("login-submit").textContent = t("loginMode");
     }
 
     function visibleProducts() {
@@ -1878,40 +1440,6 @@
       updateRatingSelection();
       document.getElementById("seller-rating-dialog").showModal();
       document.querySelector(".rating-star").focus();
-    }
-
-    function openProfileDialog() {
-      setAuthMode(state.profile.isAuthenticated ? "profile" : "login");
-      updateProfileHeading();
-      document.getElementById("profile-name").value = state.profile.name;
-      document.getElementById("profile-email").value = state.profile.email;
-      document.getElementById("login-email").value = state.profile.email;
-      document.getElementById("profile-role").value = state.profile.role;
-      document.getElementById("profile-campus").value = state.profile.campus;
-      document.getElementById("profile-program").value = state.profile.studyProgram;
-      document.getElementById("profile-entry-year").value = state.profile.entryYear;
-      document.getElementById("profile-entry-year").max = String(new Date().getFullYear());
-      document.getElementById("profile-campus-city").value = state.profile.campusCity;
-      document.getElementById("profile-bio").value = state.profile.bio;
-      document.getElementById("login-password").value = "";
-      document.getElementById("register-password").value = "";
-      document.getElementById("register-password-confirm").value = "";
-      renderProfileListings();
-      document.getElementById("profile-dialog").showModal();
-      document.getElementById(state.profile.isAuthenticated ? "profile-name" : "login-email").focus();
-    }
-
-    function renderProfileListings() {
-      const listingGrid = document.getElementById("profile-listings");
-      listingGrid.innerHTML = products.map(product => `
-        <article class="profile-listing">
-          <img src="https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=500&q=75" alt="${localizedProductTitle(product)}" loading="lazy">
-          <div class="profile-listing-info">
-            <p class="profile-listing-seller">${t("seller")}: ${sellers[product.sellerId].name}</p>
-            <h4>${localizedProductTitle(product)}</h4>
-            <p class="profile-listing-price">${rupiah(product.price)}</p>
-          </div>
-        </article>`).join("");
     }
 
     function renderConversationList() {
@@ -1970,18 +1498,13 @@
 
     function renderChat() {
       document.getElementById("chat-seller-title").textContent = sellers[state.activeChatSeller].name;
-      document.getElementById("chat-role-select").value = state.profile.role;
       renderConversationList();
       renderChatMessages();
     }
 
     function openChatDialog(sellerId) {
       if (!state.profile.isAuthenticated) {
-        state.pendingChatRequested = true;
-        state.pendingChatSeller = sellerId && Object.prototype.hasOwnProperty.call(sellers, sellerId)
-          ? sellerId
-          : state.activeChatSeller;
-        openProfileDialog();
+        window.location.assign("login.php");
         return;
       }
       if (sellerId && Object.prototype.hasOwnProperty.call(sellers, sellerId)) {
@@ -1990,11 +1513,6 @@
       renderChat();
       document.getElementById("chat-dialog").showModal();
       document.getElementById("chat-input").focus();
-    }
-
-    function clearPendingChatRequest() {
-      state.pendingChatRequested = false;
-      state.pendingChatSeller = null;
     }
 
     function renderProducts() {
@@ -2236,95 +1754,6 @@
     document.getElementById("seller-rating-dialog").addEventListener("click", event => {
       if (event.target === event.currentTarget) event.currentTarget.close();
     });
-    document.querySelectorAll("[data-auth-mode]").forEach(button => {
-      button.addEventListener("click", () => {
-        setAuthMode(button.dataset.authMode);
-        document.getElementById(state.authMode === "login" ? "login-email" : "profile-name").focus();
-      });
-    });
-    document.getElementById("profile-form").addEventListener("submit", async event => {
-      event.preventDefault();
-      if (state.authMode === "login") {
-        const email = document.getElementById("login-email").value.trim().toLowerCase();
-        const password = document.getElementById("login-password").value;
-        const accounts = loadDemoAccounts();
-        if (!accounts) return;
-        const account = accounts[email];
-        if (!account) {
-          showToast(t("accountNotFound"));
-          return;
-        }
-        try {
-          const passwordHash = await hashPassword(password, account.salt);
-          if (passwordHash !== account.passwordHash) {
-            showToast(t("invalidLogin"));
-            return;
-          }
-        } catch (error) {
-          console.error("Could not verify the demo account password.", error);
-          showToast(t("authUnavailable"));
-          return;
-        }
-        const profile = { ...account.profile, isAuthenticated: true };
-        if (!saveProfile(profile)) return;
-        completeAuthentication(profile, "loginSuccess");
-        return;
-      }
-
-      const profile = {
-        name: document.getElementById("profile-name").value.trim(),
-        email: document.getElementById("profile-email").value.trim(),
-        role: document.getElementById("profile-role").value,
-        campus: document.getElementById("profile-campus").value.trim(),
-        studyProgram: document.getElementById("profile-program").value.trim(),
-        entryYear: document.getElementById("profile-entry-year").value,
-        campusCity: document.getElementById("profile-campus-city").value.trim(),
-        bio: document.getElementById("profile-bio").value.trim(),
-        isAuthenticated: true
-      };
-      if (state.authMode === "register") {
-        const password = document.getElementById("register-password").value;
-        const confirmation = document.getElementById("register-password-confirm").value;
-        if (password !== confirmation) {
-          showToast(t("passwordMismatch"));
-          document.getElementById("register-password-confirm").focus();
-          return;
-        }
-        const email = profile.email.toLowerCase();
-        const accounts = loadDemoAccounts();
-        if (!accounts) return;
-        if (accounts[email]) {
-          showToast(t("accountExists"));
-          document.getElementById("profile-email").focus();
-          return;
-        }
-        try {
-          const salt = createPasswordSalt();
-          const passwordHash = await hashPassword(password, salt);
-          accounts[email] = { email, salt, passwordHash, profile };
-        } catch (error) {
-          console.error("Could not create the demo account password.", error);
-          showToast(t("authUnavailable"));
-          return;
-        }
-        if (!saveDemoAccounts(accounts) || !saveProfile(profile)) return;
-        completeAuthentication(profile, "registrationSuccess");
-        return;
-      }
-      if (!saveAuthenticatedProfile(profile)) return;
-      completeAuthentication(profile, "profileSaved");
-    });
-    document.getElementById("close-profile").addEventListener("click", () => {
-      clearPendingChatRequest();
-      document.getElementById("profile-dialog").close();
-    });
-    document.getElementById("profile-dialog").addEventListener("click", event => {
-      if (event.target === event.currentTarget) {
-        clearPendingChatRequest();
-        event.currentTarget.close();
-      }
-    });
-    document.getElementById("profile-dialog").addEventListener("cancel", clearPendingChatRequest);
     document.getElementById("close-chat").addEventListener("click", () => {
       document.getElementById("chat-dialog").close();
     });
@@ -2336,15 +1765,6 @@
       if (!button) return;
       state.activeChatSeller = button.dataset.chatSeller;
       renderChat();
-    });
-    document.getElementById("chat-role-select").addEventListener("change", event => {
-      const profile = { ...state.profile, role: event.target.value };
-      if (!saveProfile(profile)) {
-        event.target.value = state.profile.role;
-        return;
-      }
-      state.profile = profile;
-      renderChatMessages();
     });
     document.getElementById("chat-form").addEventListener("submit", event => {
       event.preventDefault();
@@ -2377,11 +1797,6 @@
         return;
       }
       showToast(t("checkoutToast"));
-    });
-    document.getElementById("newsletter-form").addEventListener("submit", event => {
-      event.preventDefault();
-      showToast(t("newsletterToast"));
-      event.currentTarget.reset();
     });
     document.getElementById("menu-button").addEventListener("click", () => {
       const existing = document.getElementById("mobile-nav");
@@ -2419,12 +1834,12 @@
         nav.appendChild(button);
       };
       if (state.profile.isAuthenticated) appendMenuButton(t("chatMenu"), () => openChatDialog());
-      if (state.profile.isAuthenticated) appendMenuButton(t("profileMenu"), openProfileDialog);
-      appendMenuButton(
-        t(state.profile.isAuthenticated ? "logoutMenu" : "loginMenu"),
-        state.profile.isAuthenticated ? logOut : openProfileDialog,
-        state.profile.isAuthenticated ? "" : "mobile-nav-login"
-      );
+      if (state.profile.isAuthenticated) {
+        appendMenuButton(t("profileMenu"), () => window.location.assign("profile.php"));
+        appendMenuButton(t("logoutMenu"), logOut);
+      } else {
+        appendMenuButton(t("loginMenu"), () => window.location.assign("login.php"), "mobile-nav-login");
+      }
       document.querySelector(".site-header").appendChild(nav);
     });
     loadProfile();

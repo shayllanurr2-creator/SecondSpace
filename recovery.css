@@ -1,0 +1,51 @@
+.auth-recovery-page {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+  background: #f7f4ef !important;
+}
+
+.auth-recovery-page > .auth-recovery-card {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 6vw, 80px);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+}
+
+.auth-recovery-content {
+  width: min(100%, 760px);
+  margin: auto;
+}
+
+.auth-recovery-content .auth-brand {
+  display: flex;
+  margin-bottom: clamp(28px, 5vh, 48px);
+}
+
+.auth-recovery-content .auth-form input {
+  min-height: 52px;
+}
+
+@media (max-width: 560px) {
+  .auth-recovery-page > .auth-recovery-card {
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 620px) {
+  .auth-recovery-page > .auth-recovery-card {
+    align-items: flex-start;
+  }
+}

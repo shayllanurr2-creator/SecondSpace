@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'auth.php';
 requireUserAuthentication();
+header('Cache-Control: no-store');
 
 $userCsrfToken = userCsrfToken();
 
@@ -13,14 +14,17 @@ if ($page === false) {
 
 $csrfToken = htmlspecialchars($userCsrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $userProfile = json_encode([
-    'id' => (int) $_SESSION['user']['id'],
     'name' => (string) $_SESSION['user']['name'],
     'email' => (string) $_SESSION['user']['email'],
+    'role' => 'buyer',
     'campus' => (string) ($_SESSION['user']['campus'] ?? ''),
-    'city' => (string) ($_SESSION['user']['city'] ?? ''),
-    'enrollmentYear' => $_SESSION['user']['enrollment_year'] ?? null,
-    'hasProfilePhoto' => (string) ($_SESSION['user']['profile_image_data'] ?? '') !== ''
-        && (string) ($_SESSION['user']['profile_image_mime'] ?? '') !== '',
+    'studyProgram' => '',
+    'entryYear' => isset($_SESSION['user']['enrollment_year'])
+        ? (string) $_SESSION['user']['enrollment_year']
+        : '',
+    'campusCity' => (string) ($_SESSION['user']['city'] ?? ''),
+    'bio' => '',
+    'isAuthenticated' => true,
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 if ($userProfile === false) {
     throw new RuntimeException('Data profil tidak dapat disiapkan.');

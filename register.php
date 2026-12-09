@@ -8,6 +8,7 @@ redirectAuthenticatedUser();
 $errorMessage = '';
 $nameValue = '';
 $emailValue = '';
+$studentIdValue = '';
 $campusValue = '';
 $cityValue = '';
 $yearValue = '';
@@ -19,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $name = $_POST['name'] ?? '';
         $email = $_POST['email'] ?? '';
+        $studentId = $_POST['student_id'] ?? '';
         $campus = $_POST['campus'] ?? '';
         $city = $_POST['city'] ?? '';
         $enrollmentYear = $_POST['enrollment_year'] ?? '';
@@ -28,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (
             !is_string($name)
             || !is_string($email)
+            || !is_string($studentId)
             || !is_string($campus)
             || !is_string($city)
             || !is_string($enrollmentYear)
@@ -39,10 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $name = trim($name);
             $email = strtolower(trim($email));
+            $studentId = normalizeStudentId($studentId);
             $campus = trim($campus);
             $city = trim($city);
             $nameValue = $name;
             $emailValue = $email;
+            $studentIdValue = $studentId;
             $campusValue = $campus;
             $cityValue = $city;
             $yearValue = $enrollmentYear;
@@ -57,6 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 http_response_code(422);
                 $errorMessage = 'Masukkan alamat email yang valid.';
+            } elseif (!isValidStudentId($studentId)) {
+                http_response_code(422);
+                $errorMessage = 'Masukkan NIM yang valid (4–40 karakter, huruf, angka, titik, garis miring, atau tanda hubung).';
             } elseif ($campus === '' || strlen($campus) > 120) {
                 http_response_code(422);
                 $errorMessage = 'Kampus wajib diisi dan maksimal 120 karakter.';
@@ -83,32 +91,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     http_response_code(409);
                     $errorMessage = 'Email ini sudah terdaftar. Silakan masuk.';
                 } else {
-                    try {
-                        $statement = $database->prepare(
-                            'INSERT INTO users (name, email, password_hash, campus, city, enrollment_year, profile_image_data)
-                             VALUES (:name, :email, :password_hash, :campus, :city, :enrollment_year, :profile_image_data)'
-                        );
-                        $statement->execute([
-                            'name' => $name,
-                            'email' => $email,
-                            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-                            'campus' => $campus,
-                            'city' => $city,
-                            'enrollment_year' => $enrollmentYearValue,
-                            'profile_image_data' => '',
-                        ]);
-                    } catch (PDOException $error) {
-                        if ((int) $error->getCode() === 23000 || str_contains(strtolower($error->getMessage()), 'unique')) {
-                            http_response_code(409);
-                            $errorMessage = 'Email ini sudah terdaftar. Silakan masuk.';
-                        } else {
-                            throw $error;
-                        }
-                    }
+                    $statement = $database->prepare(
+                        'SELECT id FROM users WHERE student_id = :student_id LIMIT 1'
+                    );
+                    $statement->execute(['student_id' => $studentId]);
 
-                    if ($errorMessage === '') {
-                        header('Location: login.php?registered=1', true, 303);
-                        exit;
+                    if ($statement->fetch() !== false) {
+                        http_response_code(409);
+                        $errorMessage = 'NIM ini sudah digunakan pada akun lain.';
+                    } else {
+                        try {
+                            $statement = $database->prepare(
+                                'INSERT INTO users (name, email, student_id, password_hash, campus, city, enrollment_year, profile_image_data)
+                                 VALUES (:name, :email, :student_id, :password_hash, :campus, :city, :enrollment_year, :profile_image_data)'
+                            );
+                            $statement->execute([
+                                'name' => $name,
+                                'email' => $email,
+                                'student_id' => $studentId,
+                                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                                'campus' => $campus,
+                                'city' => $city,
+                                'enrollment_year' => $enrollmentYearValue,
+                                'profile_image_data' => '',
+                            ]);
+                        } catch (PDOException $error) {
+                            if ((int) $error->getCode() === 23000 || str_contains(strtolower($error->getMessage()), 'unique')) {
+                                http_response_code(409);
+                                $errorMessage = 'Email atau NIM ini sudah digunakan. Periksa kembali data akun.';
+                            } else {
+                                throw $error;
+                            }
+                        }
+
+                        if ($errorMessage === '') {
+                            header('Location: login.php?registered=1', true, 303);
+                            exit;
+                        }
                     }
                 }
             }
@@ -129,15 +148,14 @@ $csrfToken = userCsrfToken();
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="theme.js?v=7"></script>
-  <link rel="stylesheet" href="auth.css?v=12">
+  <link rel="stylesheet" href="auth.css?v=20">
 </head>
 <body>
   <main class="auth-page">
     <div class="auth-shell">
     <aside class="auth-visual" aria-labelledby="auth-visual-title">
       <a class="auth-brand auth-visual-brand" href="login.php" aria-label="SecondSpace">
-        <span class="auth-brand-mark">s</span>
-        <span class="auth-brand-name">second<span>space</span></span>
+        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <div class="auth-visual-copy">
         <span class="auth-visual-kicker"><span></span> KOMUNITAS MAHASISWA</span>
@@ -158,8 +176,7 @@ $csrfToken = userCsrfToken();
     </aside>
     <section class="auth-card" aria-labelledby="auth-title">
       <a class="auth-brand" href="login.php" aria-label="SecondSpace">
-        <span class="auth-brand-mark">s</span>
-        <span class="auth-brand-name">second<span>space</span></span>
+        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <div class="auth-eyebrow">MULAI RUANG KEDUAMU</div>
       <h1 id="auth-title">Buat akun baru.</h1>
@@ -172,6 +189,10 @@ $csrfToken = userCsrfToken();
         </label>
         <label for="email"><span class="required-field-label">Email<span class="required-mark" aria-hidden="true">*</span></span>
           <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="<?= escapeAuthHtml($emailValue) ?>">
+        </label>
+        <label for="student-id"><span class="required-field-label">NIM<span class="required-mark" aria-hidden="true">*</span></span>
+          <input id="student-id" name="student_id" autocomplete="off" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9.\x2F\x2D]{3,39}" value="<?= escapeAuthHtml($studentIdValue) ?>" aria-describedby="student-id-hint">
+          <span class="auth-hint" id="student-id-hint">Gunakan NIM yang tertera pada kartu mahasiswa. NIM dipakai untuk verifikasi pemulihan akun.</span>
         </label>
         <label for="campus"><span class="required-field-label">Kampus / universitas asal<span class="required-mark" aria-hidden="true">*</span></span>
           <input id="campus" name="campus" autocomplete="organization" required maxlength="120" placeholder="Contoh: Universitas Indonesia (UI)" value="<?= escapeAuthHtml($campusValue) ?>">

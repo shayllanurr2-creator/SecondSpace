@@ -22,6 +22,17 @@ function databaseHasColumn(PDO $database, string $table, string $column): bool
     return (int) $statement->fetchColumn() > 0;
 }
 
+function databaseHasTable(PDO $database, string $table): bool
+{
+    $statement = $database->prepare(
+        'SELECT COUNT(*) FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name'
+    );
+    $statement->execute(['table_name' => $table]);
+
+    return (int) $statement->fetchColumn() > 0;
+}
+
 function ensureDatabaseIndex(PDO $database, string $table, string $index, string $columns): void
 {
     $statement = $database->prepare(
@@ -123,6 +134,7 @@ function getDatabase(): PDO
 
     $columnMigrations = [
         'users' => [
+            'student_id' => 'VARCHAR(40) NULL',
             'campus' => "VARCHAR(120) NOT NULL DEFAULT ''",
             'city' => "VARCHAR(100) NOT NULL DEFAULT ''",
             'enrollment_year' => 'SMALLINT NULL',
@@ -140,11 +152,14 @@ function getDatabase(): PDO
             'access_token_hash' => 'CHAR(64) NULL',
         ],
         'transactions' => [
-            'conversation_id' => 'INT NULL',
-            'seller_user_id' => 'INT NULL',
+            'conversation_id' => 'BIGINT UNSIGNED NULL',
+            'seller_user_id' => 'BIGINT UNSIGNED NULL',
         ],
     ];
     foreach ($columnMigrations as $table => $columns) {
+        if (!databaseHasTable($database, $table)) {
+            continue;
+        }
         foreach ($columns as $column => $definition) {
             if (!databaseHasColumn($database, $table, $column)) {
                 $database->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
@@ -153,19 +168,37 @@ function getDatabase(): PDO
     }
     $database->exec("UPDATE users SET profile_image_data = '' WHERE profile_image_data IS NULL");
 
-    ensureDatabaseIndex($database, 'marketplace_listings', 'idx_marketplace_listings_moderation', '`moderation_status`, `created_at` DESC');
-    ensureDatabaseIndex($database, 'transactions', 'idx_transactions_conversation_id', '`conversation_id`');
-    ensureDatabaseIndex($database, 'transactions', 'idx_transactions_seller_user_id', '`seller_user_id`, `created_at` DESC');
-    $database->exec(
-        "UPDATE transactions
-         SET seller_user_id = (
-             SELECT MIN(u.id)
-             FROM users u
-             WHERE LOWER(TRIM(u.name)) = LOWER(TRIM(transactions.seller))
-               AND (SELECT COUNT(*) FROM users u2 WHERE LOWER(TRIM(u2.name)) = LOWER(TRIM(transactions.seller))) = 1
-         )
-         WHERE seller_user_id IS NULL"
-    );
+    if (databaseHasTable($database, 'users')) {
+        $statement = $database->prepare(
+            'SELECT COUNT(*) FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND INDEX_NAME = :index_name'
+        );
+        $statement->execute(['table_name' => 'users', 'index_name' => 'uq_users_student_id']);
+        if ((int) $statement->fetchColumn() === 0) {
+            $database->exec('CREATE UNIQUE INDEX `uq_users_student_id` ON `users` (`student_id`)');
+        }
+    }
+
+    if (databaseHasTable($database, 'marketplace_listings')) {
+        ensureDatabaseIndex($database, 'marketplace_listings', 'idx_marketplace_listings_moderation', '`moderation_status`, `created_at` DESC');
+    }
+    if (databaseHasTable($database, 'transactions')) {
+        ensureDatabaseIndex($database, 'transactions', 'idx_transactions_conversation_id', '`conversation_id`');
+        ensureDatabaseIndex($database, 'transactions', 'idx_transactions_seller_user_id', '`seller_user_id`, `created_at` DESC');
+        if (databaseHasColumn($database, 'transactions', 'seller_user_id')
+            && databaseHasColumn($database, 'transactions', 'seller')) {
+            $database->exec(
+                "UPDATE transactions
+                 SET seller_user_id = (
+                     SELECT MIN(u.id)
+                     FROM users u
+                     WHERE LOWER(TRIM(u.name)) = LOWER(TRIM(transactions.seller))
+                       AND (SELECT COUNT(*) FROM users u2 WHERE LOWER(TRIM(u2.name)) = LOWER(TRIM(transactions.seller))) = 1
+                 )
+                 WHERE seller_user_id IS NULL"
+            );
+        }
+    }
 
     return $database;
 }

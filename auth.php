@@ -9,9 +9,11 @@ function startUserSession(): void
         return;
     }
 
-    $forwardedProto = (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
+    $forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+    $forwardedProto = is_string($forwardedProto) ? strtok($forwardedProto, ',') : '';
+    $forwardedProto = is_string($forwardedProto) ? $forwardedProto : '';
     $isSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || strtolower(trim(strtok($forwardedProto, ','))) === 'https';
+        || strtolower(trim($forwardedProto)) === 'https';
     session_set_cookie_params([
         'httponly' => true,
         'secure' => $isSecure,
@@ -57,6 +59,16 @@ function requireUserAuthentication(): void
 function escapeAuthHtml(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function normalizeStudentId(string $studentId): string
+{
+    return strtoupper((string) preg_replace('/\s+/', '', trim($studentId)));
+}
+
+function isValidStudentId(string $studentId): bool
+{
+    return preg_match('/\A[A-Z0-9][A-Z0-9.\/-]{3,39}\z/', $studentId) === 1;
 }
 
 function establishUserSession(array $user): void

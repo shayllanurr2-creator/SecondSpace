@@ -26,19 +26,19 @@ if ($userData === false) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17243d">
+  <meta name="theme-color" content="#14263d">
   <title>Pesan — SecondSpace</title>
   <script src="theme.js?v=7"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=44">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=47">
   <link rel="stylesheet" href="chat.css?v=3">
-  <link rel="stylesheet" href="messages.css?v=89">
+  <link rel="stylesheet" href="account-pages.css?v=8">
 </head>
-<body data-user="<?= htmlspecialchars($userData, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+<body class="messages-page-body" data-user="<?= htmlspecialchars($userData, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-csrf="<?= htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
   <header class="topbar">
-    <a class="brand" href="index.php" aria-label="SecondSpace beranda"><span class="brand-mark">s</span><span class="brand-name">second<span>space</span></span></a>
+    <a class="brand" href="index.php" aria-label="SecondSpace beranda"><img class="brand-logo" src="secondspace-logo.png" alt=""></a>
     <nav class="main-nav" aria-label="Navigasi utama">
       <a class="nav-link" href="index.php#barang">Jelajahi</a>
       <a class="nav-link" href="index.php?view=saved#barang">Disimpan</a>

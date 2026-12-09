@@ -1,7 +1,8 @@
 CREATE TABLE IF NOT EXISTS users (
-    id INT NOT NULL AUTO_INCREMENT,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(254) NOT NULL,
+    student_id VARCHAR(40) NULL,
     password_hash VARCHAR(255) NOT NULL,
     campus VARCHAR(120) NOT NULL DEFAULT '',
     city VARCHAR(100) NOT NULL DEFAULT '',
@@ -11,11 +12,12 @@ CREATE TABLE IF NOT EXISTS users (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_student_id (student_id),
     CONSTRAINT chk_users_name CHECK (CHAR_LENGTH(TRIM(name)) BETWEEN 1 AND 120)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS products (
-    id INT NOT NULL AUTO_INCREMENT,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(180) NOT NULL,
     category VARCHAR(40) NOT NULL,
     `condition` VARCHAR(30) NOT NULL,
@@ -41,8 +43,8 @@ CREATE TABLE IF NOT EXISTS products (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_reviews (
-    id INT NOT NULL AUTO_INCREMENT,
-    product_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    product_id BIGINT UNSIGNED NOT NULL,
     rating TINYINT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -53,7 +55,7 @@ CREATE TABLE IF NOT EXISTS product_reviews (
 
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     token_hash CHAR(64) NOT NULL,
-    user_id INT NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     expires_at INT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (token_hash),
@@ -62,8 +64,8 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS password_reset_requests (
-    id INT NOT NULL AUTO_INCREMENT,
-    user_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     access_token_hash CHAR(64) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -75,8 +77,8 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS marketplace_listings (
-    id INT NOT NULL AUTO_INCREMENT,
-    seller_user_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    seller_user_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(60) NOT NULL,
     campus VARCHAR(120) NOT NULL,
     province VARCHAR(80) NOT NULL,
@@ -110,12 +112,12 @@ CREATE TABLE IF NOT EXISTS marketplace_listings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS conversations (
-    id INT NOT NULL AUTO_INCREMENT,
-    listing_id INT NOT NULL,
-    buyer_id INT NOT NULL,
-    seller_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    listing_id BIGINT UNSIGNED NOT NULL,
+    buyer_id BIGINT UNSIGNED NOT NULL,
+    seller_id BIGINT UNSIGNED NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'open',
-    completed_by INT NULL,
+    completed_by BIGINT UNSIGNED NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at DATETIME NULL,
     PRIMARY KEY (id),
@@ -132,12 +134,12 @@ CREATE TABLE IF NOT EXISTS conversations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS transactions (
-    id INT NOT NULL AUTO_INCREMENT,
-    user_id INT NOT NULL,
-    conversation_id INT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    conversation_id BIGINT UNSIGNED NULL,
     product_name VARCHAR(180) NOT NULL,
     seller VARCHAR(120) NOT NULL,
-    seller_user_id INT NULL,
+    seller_user_id BIGINT UNSIGNED NULL,
     amount INT NOT NULL,
     location VARCHAR(80) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -156,10 +158,10 @@ CREATE TABLE IF NOT EXISTS transactions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS seller_reviews (
-    id INT NOT NULL AUTO_INCREMENT,
-    conversation_id INT NOT NULL,
-    reviewer_id INT NOT NULL,
-    seller_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    conversation_id BIGINT UNSIGNED NOT NULL,
+    reviewer_id BIGINT UNSIGNED NOT NULL,
+    seller_id BIGINT UNSIGNED NOT NULL,
     rating TINYINT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -173,9 +175,9 @@ CREATE TABLE IF NOT EXISTS seller_reviews (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS conversation_messages (
-    id INT NOT NULL AUTO_INCREMENT,
-    conversation_id INT NOT NULL,
-    sender_id INT NOT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    conversation_id BIGINT UNSIGNED NOT NULL,
+    sender_id BIGINT UNSIGNED NOT NULL,
     body VARCHAR(2000) NOT NULL DEFAULT '',
     image_data MEDIUMTEXT NULL,
     image_mime VARCHAR(40) NULL,
@@ -191,11 +193,11 @@ CREATE TABLE IF NOT EXISTS conversation_messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_reports (
-    id INT NOT NULL AUTO_INCREMENT,
-    reporter_id INT NOT NULL,
-    reported_user_id INT NOT NULL,
-    conversation_id INT NULL,
-    message_id INT NULL,
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    reporter_id BIGINT UNSIGNED NOT NULL,
+    reported_user_id BIGINT UNSIGNED NOT NULL,
+    conversation_id BIGINT UNSIGNED NULL,
+    message_id BIGINT UNSIGNED NULL,
     reason VARCHAR(40) NOT NULL,
     details VARCHAR(1000) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

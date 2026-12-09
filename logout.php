@@ -28,5 +28,5 @@ if (!session_destroy()) {
     exit('Sesi tidak berhasil diakhiri.');
 }
 
-header('Location: login.php?status=logged_out', true, 303);
+header('Location: index.html', true, 303);
 exit;

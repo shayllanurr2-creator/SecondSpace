@@ -93,9 +93,11 @@ function startApiUserSession(): void
         return;
     }
 
-    $forwardedProto = (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
+    $forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+    $forwardedProto = is_string($forwardedProto) ? strtok($forwardedProto, ',') : '';
+    $forwardedProto = is_string($forwardedProto) ? $forwardedProto : '';
     $isSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || strtolower(trim(strtok($forwardedProto, ','))) === 'https';
+        || strtolower(trim($forwardedProto)) === 'https';
     session_set_cookie_params([
         'httponly' => true,
         'secure' => $isSecure,

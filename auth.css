@@ -70,6 +70,12 @@ body {
   font-weight: 500;
 }
 
+.auth-brand-logo {
+  display: block;
+  width: 126px;
+  height: auto;
+}
+
 .auth-eyebrow {
   margin-bottom: 10px;
   color: #78847b;
@@ -959,8 +965,18 @@ body[data-theme="dark"] .auth-footnote { border-top-color:#3b5168 !important; }
   box-shadow: 0 16px 45px rgba(20, 38, 61, .10) !important;
 }
 
+.auth-shell .auth-card {
+  border: 0 !important;
+}
+
 .auth-visual {
   background: #14263d !important;
+}
+
+.auth-visual::before,
+.auth-visual::after,
+.showcase-orbit {
+  border-color: #000 !important;
 }
 
 .auth-brand-mark,

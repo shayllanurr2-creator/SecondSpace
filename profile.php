@@ -79,6 +79,10 @@ $activeListings = count(array_filter(
     $listings,
     static fn (array $listing): bool => $listing['status'] === 'active' && $listing['moderation_status'] === 'approved'
 ));
+$soldListings = count(array_filter(
+    $listings,
+    static fn (array $listing): bool => $listing['status'] === 'sold'
+));
 $sellerRatingStatement = $database->prepare(
     'SELECT COALESCE(AVG(rating), 0) AS average_rating, COUNT(*) AS review_count
      FROM seller_reviews WHERE seller_id = :seller_id'
@@ -153,19 +157,18 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17243d">
+  <meta name="theme-color" content="#14263d">
   <title><?= $isPublicProfile ? 'Profil penjual' : 'Profil saya' ?> — SecondSpace</title>
   <script src="theme.js?v=9"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=34">
-  <link rel="stylesheet" href="profile.css?v=31">
-  <link rel="stylesheet" href="messages.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=47">
+  <link rel="stylesheet" href="account-pages.css?v=8">
 </head>
-<body data-csrf="<?= $escape($csrfToken) ?>">
+<body class="profile-page-body" data-csrf="<?= $escape($csrfToken) ?>">
   <header class="topbar">
-    <a class="brand" href="index.php" aria-label="SecondSpace beranda"><span class="brand-mark">s</span><span class="brand-name">second<span>space</span></span></a>
+    <a class="brand" href="index.php" aria-label="SecondSpace beranda"><img class="brand-logo" src="secondspace-logo.png" alt=""></a>
     <nav class="main-nav" aria-label="Navigasi utama">
       <a class="nav-link" href="index.php#barang">Jelajahi</a>
       <a class="nav-link" href="index.php?view=saved#barang">Disimpan</a>
@@ -200,15 +203,15 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
         </form>
       </section>
     <?php else: ?>
-    <?php if (!$isPublicProfile): ?><div class="profile-page-title"><div class="eyebrow">AKUN DAN AKTIVITASMU</div><h1>Profil saya</h1><p>Kelola informasi akun dan lihat aktivitas marketplace-mu.</p></div><?php endif; ?>
+    <?php if (!$isPublicProfile): ?><div class="profile-page-title"><div class="eyebrow">AKUN MAHASISWA</div><h1>Profil saya</h1><a class="profile-page-close" href="index.php" aria-label="Tutup profil" title="Kembali ke beranda">×</a></div><?php endif; ?>
     <?php if ($profileUpdated): ?><p class="profile-page-message success" role="status">Profil berhasil diperbarui.</p><?php endif; ?>
     <section class="profile-summary" aria-label="Ringkasan profil">
       <div class="profile-summary-person">
         <?php if ($hasProfilePhoto): ?><img class="profile-page-avatar profile-page-avatar-image" src="<?= $escape($profilePhotoUrl) ?>" alt="Foto profil <?= $escape((string) $user['name']) ?>"><?php else: ?><span class="profile-page-avatar"><?= $escape($initial) ?></span><?php endif; ?>
-        <div class="profile-summary-copy"><h2><?= $escape((string) $user['name']) ?></h2><p><?= $escape($profileDetails) ?><?php if (!empty($user['enrollment_year'])): ?> · angkatan <?= (int) $user['enrollment_year'] ?><?php endif; ?></p><?php if (!$isPublicProfile): ?><span><?= $escape((string) $user['email']) ?></span><?php endif; ?></div>
+        <div class="profile-summary-copy"><h2><?= $escape((string) $user['name']) ?></h2><p><?= $escape($profileDetails) ?><?php if (!empty($user['enrollment_year'])): ?> · angkatan <?= (int) $user['enrollment_year'] ?><?php endif; ?></p><?php if (!$isPublicProfile): ?><span><?= $escape((string) $user['email']) ?></span><?php endif; ?><span class="profile-verified">✓ Mahasiswa terverifikasi</span></div>
         <?php if (!$isPublicProfile): ?><a class="profile-page-edit" href="profile.php?edit=1">Edit profil</a><?php endif; ?>
       </div>
-      <div class="profile-page-stats"><div><strong><?= $activeListings ?></strong><span>Barang aktif</span></div><div><strong><?= count($transactions) ?></strong><span>Riwayat transaksi</span></div><div><strong><?= count($listings) ?></strong><span>Total barang dipasang</span></div></div>
+      <div class="profile-page-stats"><div><strong><?= $soldListings ?></strong><span>Terjual</span></div><div><strong><?= number_format((float) $sellerRatingSummary['average_rating'], 1, ',', '.') ?></strong><span>Rating</span></div><div><strong id="profile-favorite-count">0</strong><span>Favorit</span></div></div>
       <?php if ($isPublicProfile): ?>
         <div class="profile-seller-rating-summary">
           <span class="star" aria-hidden="true">★</span>
@@ -218,6 +221,16 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
         </div>
       <?php endif; ?>
     </section>
+    <?php if (!$isPublicProfile): ?>
+    <section class="profile-dashboard-grid" aria-label="Menu profil">
+      <a class="profile-dashboard-card" href="profile.php?tab=listings"><span class="profile-dashboard-icon mint" aria-hidden="true">▦</span><span class="profile-dashboard-copy"><strong>Barang saya</strong><small><?= $activeListings ?> barang aktif</small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+      <a class="profile-dashboard-card" href="index.php?view=saved#barang"><span class="profile-dashboard-icon peach" aria-hidden="true">♡</span><span class="profile-dashboard-copy"><strong>Barang favorit</strong><small id="profile-favorite-card-count">0 tersimpan</small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+      <a class="profile-dashboard-card" href="profile.php?tab=transactions"><span class="profile-dashboard-icon butter" aria-hidden="true">ϟ</span><span class="profile-dashboard-copy"><strong>Riwayat transaksi</strong><small><?= count($transactions) ?> transaksi</small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+      <a class="profile-dashboard-card" href="profile.php?tab=listings"><span class="profile-dashboard-icon lavender" aria-hidden="true">●</span><span class="profile-dashboard-copy"><strong>Lokasi COD</strong><small><?= $escape((string) ($user['city'] ?? 'Belum ditambahkan')) ?></small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+      <a class="profile-dashboard-card" href="profile.php?tab=reviews"><span class="profile-dashboard-icon sage" aria-hidden="true">▰</span><span class="profile-dashboard-copy"><strong>Ulasan saya</strong><small><?= count($reviews) ?> ulasan diberikan</small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+      <a class="profile-dashboard-card" href="profile.php?edit=1"><span class="profile-dashboard-icon rose" aria-hidden="true">♙</span><span class="profile-dashboard-copy"><strong>Pengaturan akun</strong><small>Privasi dan keamanan</small></span><span class="profile-dashboard-arrow" aria-hidden="true">›</span></a>
+    </section>
+    <?php endif; ?>
     <section class="profile-activity">
       <nav class="profile-page-tabs" aria-label="Aktivitas profil">
         <a class="<?= $tab === 'listings' ? 'active' : '' ?>" href="profile.php<?= $isPublicProfile ? '?id=' . (int) $userId . '&amp;' : '?' ?>tab=listings" <?= $tab === 'listings' ? 'aria-current="page"' : '' ?>><?= $isPublicProfile ? 'Barang dipasang' : 'Barang saya' ?></a>
@@ -316,6 +329,10 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
     </section>
     <?php endif; ?>
     <?php if (!$editRequested && !$isPublicProfile): ?>
+    <section class="profile-completeness" aria-label="Kelengkapan profil">
+      <div class="profile-completeness-heading"><div><strong>Kelengkapan profil</strong><small>Tambahkan nomor WhatsApp</small></div><strong class="profile-completeness-percent">85%</strong></div>
+      <div class="profile-completeness-track" role="progressbar" aria-label="Kelengkapan profil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><span></span></div>
+    </section>
     <section class="profile-account-actions" aria-label="Akun">
       <form class="profile-logout-form" method="post" action="logout.php">
         <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
@@ -325,6 +342,15 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
     <?php endif; ?>
   </main>
   <script>
+    const favoriteCountElement = document.querySelector('#profile-favorite-count');
+    const favoriteCardCountElement = document.querySelector('#profile-favorite-card-count');
+    try {
+      const savedItems = JSON.parse(localStorage.getItem('secondspace:saved:<?= (int) $currentUser['id'] ?>') || '[]');
+      const savedCount = Array.isArray(savedItems) ? savedItems.length : 0;
+      if (favoriteCountElement) favoriteCountElement.textContent = String(savedCount);
+      if (favoriteCardCountElement) favoriteCardCountElement.textContent = `${savedCount} tersimpan`;
+    } catch (_) {}
+
     const profileRatingTranslations = {
       "Silakan pilih rating 1 sampai 5.": "Choose a rating from 1 to 5.",
       "Rating penjual berhasil dikirim.": "Seller rating submitted.",

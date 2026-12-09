@@ -11,6 +11,7 @@ header('Referrer-Policy: no-referrer');
 $notice = '';
 $errorMessage = '';
 $emailValue = '';
+$studentIdValue = '';
 $accessCode = '';
 $requestStatus = '';
 $resetToken = '';
@@ -22,20 +23,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage = 'Sesi formulir berakhir. Muat ulang halaman lalu coba lagi.';
     } elseif ($action === 'request_reset') {
         $email = $_POST['email'] ?? '';
-        if (!is_string($email) || strlen($email) > 254 || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
+        $studentId = $_POST['student_id'] ?? '';
+        $studentIdValue = is_string($studentId) ? normalizeStudentId($studentId) : '';
+        if (!is_string($email)
+            || !is_string($studentId)
+            || strlen($email) > 254
+            || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false
+            || !isValidStudentId(normalizeStudentId($studentId))) {
             http_response_code(422);
-            $errorMessage = 'Masukkan email akun yang valid.';
+            $errorMessage = 'Masukkan email akun dan NIM yang valid.';
         } else {
             $email = strtolower(trim($email));
+            $studentId = normalizeStudentId($studentId);
+            $studentIdValue = $studentId;
             $emailValue = $email;
             $accessCode = bin2hex(random_bytes(32));
             $database = getDatabase();
-            $statement = $database->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
-            $statement->execute(['email' => $email]);
+            $statement = $database->prepare(
+                'SELECT id FROM users WHERE email = :email AND student_id = :student_id LIMIT 1'
+            );
+            $statement->execute(['email' => $email, 'student_id' => $studentId]);
             $user = $statement->fetch();
-            $notice = 'Jika akun cocok, permintaan akan ditinjau admin. Tidak ada email yang dikirim.';
 
-            if ($user !== false) {
+            if ($user === false) {
+                $accessCode = '';
+                $errorMessage = 'Email dan NIM tidak sesuai dengan data akun. Periksa kembali lalu coba lagi.';
+            } else {
+                $notice = 'Permintaan reset dikirim ke admin untuk ditinjau. Simpan kode akses untuk memeriksa statusnya.';
                 $database->beginTransaction();
                 try {
                     $statement = $database->prepare('SELECT id FROM users WHERE id = :user_id FOR UPDATE');
@@ -79,6 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $accessCode = '';
                             $notice = 'Permintaan reset untuk akun ini sudah ada. Masukkan kode akses yang diterima sebelumnya untuk melihat statusnya.';
                         }
+                    } else {
+                        $accessCode = '';
+                        $notice = '';
+                        $errorMessage = 'Email dan NIM tidak sesuai dengan data akun. Periksa kembali lalu coba lagi.';
                     }
                     $database->commit();
                 } catch (Throwable $error) {
@@ -87,8 +105,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     throw $error;
                 }
-            } else {
-                $accessCode = '';
             }
         }
     } elseif ($action === 'check_reset') {
@@ -147,18 +163,19 @@ $csrfToken = userCsrfToken();
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="theme.js?v=7"></script>
-  <link rel="stylesheet" href="auth.css?v=12">
+  <link rel="stylesheet" href="auth.css?v=20">
+  <link rel="stylesheet" href="recovery.css">
 </head>
 <body>
-  <main class="auth-page">
-    <section class="auth-card" aria-labelledby="auth-title">
+  <main class="auth-page auth-recovery-page">
+    <section class="auth-card auth-recovery-card" aria-labelledby="auth-title">
+      <div class="auth-recovery-content">
       <a class="auth-brand" href="login.php" aria-label="SecondSpace">
-        <span class="auth-brand-mark">s</span>
-        <span class="auth-brand-name">second<span>space</span></span>
+        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <div class="auth-eyebrow">PEMULIHAN AKUN</div>
       <h1 id="auth-title">Lupa password?</h1>
-      <p class="auth-intro">Kirim permintaan kepada admin. Setelah admin memverifikasi dan menyetujui, kamu bisa langsung membuat password baru di sini.</p>
+      <p class="auth-intro">Masukkan email dan NIM yang terdaftar. Jika cocok, permintaan akan masuk ke dashboard admin. Setelah disetujui, kamu bisa membuat password baru di sini.</p>
       <?php if ($errorMessage !== ''): ?><p class="auth-message auth-error" role="alert"><?= escapeAuthHtml($errorMessage) ?></p><?php endif; ?>
       <?php if ($notice !== ''): ?><p class="auth-message auth-success" role="status"><?= escapeAuthHtml($notice) ?></p><?php endif; ?>
       <?php if ($accessCode !== '' && $action === 'request_reset'): ?>
@@ -180,8 +197,11 @@ $csrfToken = userCsrfToken();
         <form class="auth-form" method="post" action="forgot_password.php">
           <input type="hidden" name="csrf_token" value="<?= escapeAuthHtml($csrfToken) ?>">
           <input type="hidden" name="action" value="request_reset">
-          <label for="email">Email akun <span class="auth-hint">(hanya untuk mencocokkan akun, bukan untuk mengirim email)</span>
+          <label for="email">Email akun
             <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="<?= escapeAuthHtml($emailValue) ?>" autofocus>
+          </label>
+          <label for="student-id">NIM
+            <input id="student-id" name="student_id" autocomplete="off" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9.\x2F\x2D]{3,39}" value="<?= escapeAuthHtml($studentIdValue) ?>">
           </label>
           <button class="auth-submit" type="submit">Minta bantuan admin <span aria-hidden="true">→</span></button>
         </form>
@@ -212,6 +232,7 @@ $csrfToken = userCsrfToken();
       <?php endif; ?>
       <p class="auth-switch"><a href="login.php">Kembali ke halaman masuk</a></p>
       <div class="auth-footnote">Jangan kirim password atau kode keamanan kepada siapa pun.</div>
+      </div>
     </section>
   </main>
   <script src="auth.js" defer></script>

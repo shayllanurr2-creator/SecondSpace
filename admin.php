@@ -1,11 +1,13 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'database.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'auth.php';
 
-$forwardedProto = (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
+$forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+$forwardedProto = is_string($forwardedProto) ? strtok($forwardedProto, ',') : '';
+$forwardedProto = is_string($forwardedProto) ? $forwardedProto : '';
 $isSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || strtolower(trim(strtok($forwardedProto, ','))) === 'https';
+    || strtolower(trim($forwardedProto)) === 'https';
 session_set_cookie_params([
     'httponly' => true,
     'secure' => $isSecure,
@@ -103,6 +105,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: admin.php?status=logged_out', true, 303);
                 exit;
             }
+        } elseif ($action === 'update_user_nim' && !empty($_SESSION['admin_authenticated'])) {
+            $userId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1],
+            ]);
+            $studentId = $_POST['student_id'] ?? '';
+
+            if ($userId === false || !is_string($studentId)) {
+                http_response_code(422);
+                $errorMessage = 'Data NIM pengguna tidak valid.';
+            } else {
+                $studentId = normalizeStudentId($studentId);
+                if (!isValidStudentId($studentId)) {
+                    http_response_code(422);
+                    $errorMessage = 'NIM harus berisi 4–40 karakter yang valid.';
+                } else {
+                    $database = getDatabase();
+                    $statement = $database->prepare('SELECT id FROM users WHERE id = :id LIMIT 1');
+                    $statement->execute(['id' => $userId]);
+
+                    if ($statement->fetch() === false) {
+                        $_SESSION['admin_flash'] = 'Pengguna tidak ditemukan.';
+                        redirectToAdmin('users');
+                    }
+
+                    $statement = $database->prepare(
+                        'SELECT id FROM users WHERE student_id = :student_id AND id <> :id LIMIT 1'
+                    );
+                    $statement->execute(['student_id' => $studentId, 'id' => $userId]);
+                    if ($statement->fetch() !== false) {
+                        http_response_code(409);
+                        $errorMessage = 'NIM tersebut sudah terhubung ke akun lain.';
+                    } else {
+                        try {
+                            $statement = $database->prepare(
+                                'UPDATE users SET student_id = :student_id WHERE id = :id'
+                            );
+                            $statement->execute(['student_id' => $studentId, 'id' => $userId]);
+                        } catch (PDOException $error) {
+                            if ((int) $error->getCode() === 23000) {
+                                http_response_code(409);
+                                $errorMessage = 'NIM tersebut sudah terhubung ke akun lain.';
+                            } else {
+                                throw $error;
+                            }
+                        }
+
+                        if ($errorMessage === '') {
+                            $_SESSION['admin_flash'] = 'NIM pengguna berhasil disimpan.';
+                            redirectToAdmin('users');
+                        }
+                    }
+                }
+            }
         } elseif ($action === 'delete_product' && !empty($_SESSION['admin_authenticated'])) {
             $productId = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1],
@@ -187,8 +242,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $database->beginTransaction();
                 try {
                     $statement = $database->prepare(
-                        "SELECT user_id, access_token_hash FROM password_reset_requests
-                         WHERE id = :id AND status = 'pending'
+                        "SELECT r.user_id, r.access_token_hash, u.student_id
+                         FROM password_reset_requests r
+                         INNER JOIN users u ON u.id = r.user_id
+                         WHERE r.id = :id AND r.status = 'pending'
                          FOR UPDATE"
                     );
                     $statement->execute(['id' => $requestId]);
@@ -196,6 +253,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($request === false) {
                         $database->rollBack();
                         $_SESSION['admin_flash'] = 'Permintaan tidak ditemukan atau sudah ditinjau.';
+                        redirectToAdmin('password_resets');
+                    }
+                    if ($request['student_id'] === null || $request['student_id'] === '') {
+                        $database->rollBack();
+                        $_SESSION['admin_flash'] = 'Isi dan verifikasi NIM pengguna di halaman Pengguna terdaftar sebelum menyetujui reset.';
                         redirectToAdmin('password_resets');
                     }
 
@@ -303,8 +365,7 @@ if ($isAuthenticated) {
              FROM marketplace_listings l
              INNER JOIN users u ON u.id = l.seller_user_id
              WHERE l.moderation_status = 'pending' AND l.status = 'active'
-             ORDER BY l.created_at ASC, l.id ASC
-             LIMIT 200"
+             ORDER BY l.created_at ASC, l.id ASC"
         )->fetchAll();
     } elseif ($adminPage === 'overview') {
         $stats['total_products'] = (int) $database->query(
@@ -367,8 +428,7 @@ if ($isAuthenticated) {
                  INNER JOIN users u ON u.id = l.seller_user_id
                  WHERE l.status = 'active' AND l.moderation_status = 'approved'
              ) AS product_items
-             ORDER BY created_at DESC, id DESC
-             LIMIT 200"
+             ORDER BY created_at DESC, id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'categories') {
         $directoryRows = $database->query(
@@ -412,19 +472,17 @@ if ($isAuthenticated) {
         )->fetchAll();
     } elseif ($adminPage === 'users') {
         $userRows = $database->query(
-            "SELECT u.id, u.name, u.email, u.campus, u.city, u.enrollment_year, u.created_at,
+            "SELECT u.id, u.name, u.email, u.student_id, u.campus, u.city, u.enrollment_year, u.created_at,
                     (SELECT COUNT(*) FROM marketplace_listings l WHERE l.seller_user_id = u.id AND l.status != 'removed') AS listing_count
              FROM users u
-             ORDER BY u.created_at DESC, u.id DESC
-             LIMIT 200"
+             ORDER BY u.created_at DESC, u.id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'password_resets') {
         $passwordResetRows = $database->query(
-            "SELECT r.id, r.status, r.created_at, u.name, u.email
+            "SELECT r.id, r.status, r.created_at, u.name, u.email, u.student_id
              FROM password_reset_requests r
              INNER JOIN users u ON u.id = r.user_id
-             ORDER BY r.created_at DESC, r.id DESC
-             LIMIT 100"
+             ORDER BY r.created_at DESC, r.id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'transactions') {
         $transactionRows = $database->query(
@@ -432,8 +490,7 @@ if ($isAuthenticated) {
                     buyer.name AS buyer_name
              FROM transactions t
              INNER JOIN users buyer ON buyer.id = t.user_id
-             ORDER BY t.created_at DESC, t.id DESC
-             LIMIT 200"
+             ORDER BY t.created_at DESC, t.id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'activities') {
         $activityRows = $database->query(
@@ -453,8 +510,7 @@ if ($isAuthenticated) {
              FROM marketplace_listings l
              INNER JOIN users u ON u.id = l.seller_user_id
          ) AS activity_items
-         ORDER BY created_at DESC, activity_id DESC
-         LIMIT 50"
+         ORDER BY created_at DESC, activity_id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'reports') {
         $reportRows = $database->query(
@@ -465,8 +521,7 @@ if ($isAuthenticated) {
              INNER JOIN users reporter ON reporter.id = r.reporter_id
              INNER JOIN users reported ON reported.id = r.reported_user_id
              LEFT JOIN conversation_messages m ON m.id = r.message_id
-             ORDER BY r.created_at DESC, r.id DESC
-             LIMIT 100'
+             ORDER BY r.created_at DESC, r.id DESC'
         )->fetchAll();
     }
 }
@@ -556,6 +611,14 @@ $pageTitle = $isAuthenticated
     .stat-card-link:focus-visible{outline:2px solid #81233d;outline-offset:3px}
     .approval-link-count{margin-left:auto;border-radius:99px;background:#81233d;color:#fff;padding:2px 7px;font-size:9px}
     .approval-actions form{display:grid;gap:6px}
+    .user-student-id-form{display:grid;grid-template-columns:minmax(130px,1fr) auto;align-items:center;gap:6px;min-width:240px}
+    .user-student-id-form input{width:100%;height:32px;border:1px solid #d7dce5;border-radius:4px;padding:0 8px;font-size:10px}
+    .user-student-id-form button{height:32px;border:0;border-radius:4px;padding:0 9px;background:#17243d;color:#fff;font-size:9px;font-weight:700;cursor:pointer}
+  </style>
+  <style>
+    .brand-logo{display:block;width:128px;height:auto}
+    .login-brand .brand-logo{width:112px}
+    @media(max-width:820px){.sidebar .brand-logo{width:42px}}
   </style>
 </head>
 <body>
@@ -563,8 +626,7 @@ $pageTitle = $isAuthenticated
   <main class="login-page">
     <section class="login-card" aria-labelledby="login-title">
       <a class="brand login-brand" href="index.php" aria-label="SecondSpace beranda">
-        <span class="brand-mark">s</span>
-        <span class="brand-name">second<span>space</span></span>
+        <img class="brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <div class="eyebrow">AREA KHUSUS PENGELOLA</div>
       <h1 id="login-title">Masuk ke dashboard.</h1>
@@ -593,7 +655,7 @@ $pageTitle = $isAuthenticated
   <div class="admin-layout">
     <aside class="sidebar">
       <a class="brand" href="index.php" aria-label="SecondSpace marketplace">
-        <span class="brand-name">second<span>space</span></span>
+        <img class="brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <p class="side-caption">WORKSPACE</p>
       <a class="side-link <?= $adminPage === 'overview' ? 'active' : '' ?>" href="admin.php?page=overview" title="Ringkasan" <?= $adminPage === 'overview' ? 'aria-current="page"' : '' ?>>
@@ -755,16 +817,25 @@ $pageTitle = $isAuthenticated
         </div>
       </section>
       <?php elseif ($adminPage === 'users'): ?>
-      <div class="page-heading"><div><div class="eyebrow">AKUN MARKETPLACE</div><h1>Pengguna terdaftar</h1><p>Daftar akun yang sudah membuat profil di SecondSpace.</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">AKUN MARKETPLACE</div><h1>Pengguna terdaftar</h1><p>Verifikasi NIM akun lama melalui data kampus tepercaya sebelum menyimpannya.</p></div></div>
       <section class="panel table-panel" aria-label="Pengguna terdaftar">
-        <div class="panel-heading"><div><h2 class="table-title">Daftar pengguna</h2><p><?= number_format(count($userRows), 0, ',', '.') ?> akun terbaru (maksimal 200)</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title">Daftar pengguna</h2><p><?= number_format(count($userRows), 0, ',', '.') ?> akun terdaftar</p></div></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Nama</th><th>Email</th><th>Kampus</th><th>Kota / area</th><th>Tahun masuk</th><th>Barang dipasang</th><th>Terdaftar</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Email</th><th>NIM</th><th>Kampus</th><th>Kota / area</th><th>Tahun masuk</th><th>Barang dipasang</th><th>Terdaftar</th></tr></thead>
             <tbody><?php foreach ($userRows as $userRow): ?>
               <tr>
                 <td><?= escapeHtml($userRow['name']) ?></td>
                 <td><?= escapeHtml($userRow['email']) ?></td>
+                <td>
+                  <form class="user-student-id-form" method="post" action="admin.php?page=users">
+                    <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
+                    <input type="hidden" name="action" value="update_user_nim">
+                    <input type="hidden" name="user_id" value="<?= (int) $userRow['id'] ?>">
+                    <input name="student_id" aria-label="NIM untuk <?= escapeHtml($userRow['name']) ?>" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9.\x2F\x2D]{3,39}" value="<?= escapeHtml((string) ($userRow['student_id'] ?? '')) ?>">
+                    <button type="submit">Simpan NIM</button>
+                  </form>
+                </td>
                 <td><?= escapeHtml($userRow['campus'] !== '' ? $userRow['campus'] : '—') ?></td>
                 <td><?= escapeHtml($userRow['city'] !== '' ? $userRow['city'] : '—') ?></td>
                 <td><?= $userRow['enrollment_year'] === null ? '—' : (int) $userRow['enrollment_year'] ?></td>
@@ -777,16 +848,17 @@ $pageTitle = $isAuthenticated
         </div>
       </section>
       <?php elseif ($adminPage === 'password_resets'): ?>
-      <div class="page-heading"><div><div class="eyebrow">PEMULIHAN AKUN</div><h1>Permintaan reset password</h1><p>Verifikasi identitas pemohon, lalu setujui agar pengguna bisa langsung membuat password baru.</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">PEMULIHAN AKUN</div><h1>Permintaan reset password</h1><p>Permintaan baru hanya dibuat setelah email dan NIM cocok. Tinjau permintaan, lalu setujui agar pengguna dapat membuat password baru.</p></div></div>
       <section class="panel table-panel" aria-label="Permintaan reset password">
-        <div class="panel-heading"><div><h2 class="table-title">Permintaan terbaru</h2><p>Maksimal 100 permintaan. Verifikasi pemohon melalui jalur tepercaya sebelum menyetujui.</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title">Permintaan terbaru</h2><p>Pastikan data pengguna lama sudah memiliki NIM sebelum menyetujui.</p></div></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Nama</th><th>Email akun</th><th>Status</th><th>Waktu permintaan</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Email akun</th><th>NIM akun</th><th>Status</th><th>Waktu permintaan</th><th>Aksi</th></tr></thead>
             <tbody><?php foreach ($passwordResetRows as $resetRequest): ?>
               <tr>
                 <td><?= escapeHtml($resetRequest['name']) ?></td>
                 <td><?= escapeHtml($resetRequest['email']) ?></td>
+                <td><?= escapeHtml((string) ($resetRequest['student_id'] ?? '—')) ?></td>
                 <td><?= $resetRequest['status'] === 'pending' ? 'Menunggu ditinjau' : ($resetRequest['status'] === 'issued' ? 'Disetujui' : 'Selesai') ?></td>
                 <td><?= escapeHtml(formatLocalDateTime((string) $resetRequest['created_at'])) ?></td>
                 <td>
@@ -812,7 +884,7 @@ $pageTitle = $isAuthenticated
       <?php elseif ($adminPage === 'transactions'): ?>
       <div class="page-heading"><div><div class="eyebrow">RIWAYAT TRANSAKSI</div><h1>Transaksi dilaporkan</h1><p>Transaksi yang sudah dicatat dari chat barang.</p></div></div>
       <section class="panel table-panel" aria-label="Transaksi dilaporkan">
-        <div class="panel-heading"><div><h2 class="table-title">Daftar transaksi</h2><p>Maksimal 200 transaksi terbaru</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title">Daftar transaksi</h2><p>Semua transaksi yang tercatat</p></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Barang</th><th>Pembeli</th><th>Penjual</th><th>Jumlah</th><th>Lokasi</th><th>Waktu</th></tr></thead>
@@ -833,7 +905,7 @@ $pageTitle = $isAuthenticated
       <?php elseif ($adminPage === 'activities'): ?>
       <div class="page-heading"><div><div class="eyebrow">AKTIVITAS MARKETPLACE</div><h1>Aktivitas</h1><p>Pendaftaran akun, barang yang dipasang, dan transaksi yang tercatat.</p></div></div>
       <section class="panel table-panel" id="activities" aria-labelledby="activities-title">
-        <div class="panel-heading"><div><h2 class="table-title" id="activities-title">Aktivitas terbaru</h2><p>Pendaftaran akun, barang yang dipasang, dan transaksi yang tercatat (maks. 50)</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title" id="activities-title">Aktivitas terbaru</h2><p>Pendaftaran akun, barang yang dipasang, dan transaksi yang tercatat</p></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Aktivitas</th><th>Detail</th><th>Pengguna</th><th>Nilai</th><th>Waktu</th></tr></thead>
@@ -899,7 +971,7 @@ $pageTitle = $isAuthenticated
       <?php elseif ($adminPage === 'reports'): ?>
       <div class="page-heading"><div><div class="eyebrow">KEAMANAN KOMUNITAS</div><h1>Laporan keamanan</h1><p>Tinjau laporan akun dan foto dari percakapan pengguna.</p></div></div>
       <section class="panel table-panel" id="reports" aria-labelledby="reports-title" style="margin-bottom:20px">
-        <div class="panel-heading"><div><h2 class="table-title" id="reports-title">Laporan keamanan</h2><p>Laporan akun dan foto dari percakapan (maks. 100)</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title" id="reports-title">Laporan keamanan</h2><p>Laporan akun dan foto dari percakapan</p></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Jenis</th><th>Pelapor</th><th>Akun dilaporkan</th><th>Alasan &amp; keterangan</th><th>Bukti foto</th><th>Waktu</th></tr></thead>

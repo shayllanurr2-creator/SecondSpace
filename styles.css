@@ -1236,7 +1236,7 @@ body[data-theme="dark"] .sell-banner .banner-button:hover { background:#641a30 !
   margin: 12px 0;
   padding: 14px;
   overflow-y: auto;
-  border: 1px solid #e1e6ed;
+  border: 1px solid #000 !important;
   border-radius: 14px;
   background: #f6f7fa;
   overscroll-behavior: contain;
@@ -1435,7 +1435,7 @@ body[data-theme="dark"] .sell-banner .banner-button:hover { background:#641a30 !
 .chat-view .chat-compose input[name="message"] {
   height: 44px;
   padding: 0 14px;
-  border: 1px solid #dce3ec;
+  border: 1px solid #000 !important;
   border-radius: 999px;
   background: #fff;
   color: #17243d;
@@ -1443,7 +1443,7 @@ body[data-theme="dark"] .sell-banner .banner-button:hover { background:#641a30 !
 }
 
 .chat-view .chat-compose input[name="message"]:focus-visible {
-  border-color: #81233d;
+  border-color: #000;
   outline: 2px solid rgba(129, 35, 61, .16);
 }
 

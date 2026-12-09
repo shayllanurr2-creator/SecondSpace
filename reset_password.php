@@ -108,14 +108,15 @@ $csrfToken = userCsrfToken();
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="theme.js?v=7"></script>
-  <link rel="stylesheet" href="auth.css?v=12">
+  <link rel="stylesheet" href="auth.css?v=20">
+  <link rel="stylesheet" href="recovery.css">
 </head>
 <body>
-  <main class="auth-page">
-    <section class="auth-card" aria-labelledby="auth-title">
+  <main class="auth-page auth-recovery-page">
+    <section class="auth-card auth-recovery-card" aria-labelledby="auth-title">
+      <div class="auth-recovery-content">
       <a class="auth-brand" href="login.php" aria-label="SecondSpace">
-        <span class="auth-brand-mark">s</span>
-        <span class="auth-brand-name">second<span>space</span></span>
+        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
       </a>
       <div class="auth-eyebrow">PEMULIHAN AKUN</div>
       <h1 id="auth-title">Buat password baru</h1>
@@ -140,6 +141,7 @@ $csrfToken = userCsrfToken();
       <?php endif; ?>
       <p class="auth-switch"><a href="<?= $successMessage !== '' ? 'login.php' : 'forgot_password.php' ?>"><?= $successMessage !== '' ? 'Kembali ke halaman masuk' : 'Buat tautan reset baru' ?></a></p>
       <div class="auth-footnote">Tautan reset hanya berlaku sekali dan kedaluwarsa dalam 20 menit.</div>
+      </div>
     </section>
   </main>
   <script src="auth.js" defer></script>
