@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
+
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'auth.php';
 requireUserAuthentication();
 
@@ -164,7 +168,7 @@ $profileDetails = trim((string) ($user['campus'] ?? '')) !== ''
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=47">
-  <link rel="stylesheet" href="account-pages.css?v=8">
+  <link rel="stylesheet" href="account-pages.css?v=20261209-profile">
 </head>
 <body class="profile-page-body" data-csrf="<?= $escape($csrfToken) ?>">
   <header class="topbar">
