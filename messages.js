@@ -3,8 +3,12 @@ const csrfToken = document.body.dataset.csrf;
 const layout = document.querySelector(".messages-layout");
 const inboxList = document.querySelector("#inbox-list");
 const inboxCount = document.querySelector("#inbox-count");
+const inboxUnreadTotal = document.querySelector("#inbox-unread-total");
+const inboxSearch = document.querySelector("#inbox-search");
 const threadPanel = document.querySelector("#thread-panel");
 const notice = document.querySelector("#messages-notice");
+const pageHeading = document.querySelector("#messages-page-heading");
+const pageBackButton = document.querySelector("#messages-back-button");
 document.addEventListener("error", event => {
   const image = event.target;
   if (image instanceof HTMLImageElement && (image.classList.contains("inbox-avatar-image") || image.classList.contains("profile-avatar-image"))) {
@@ -88,6 +92,7 @@ function localizeThreadUi() {
     if (element?.firstChild?.nodeType === Node.TEXT_NODE) element.firstChild.textContent = value;
   };
   setText("[data-back-inbox]", "← Messages");
+  setText(".thread-listing-label", "ITEM YOU ASKED ABOUT");
   setText(".chat-closed", "Transaction complete. This chat is closed.");
   setText(".seller-rating-form legend", "Rate the seller");
   setText(".seller-rating-form > button", "Submit rating");
@@ -202,26 +207,62 @@ async function requestApi(resource, { method = "GET", body, query = "" } = {}) {
 
 function emptyThread() {
   layout.classList.remove("has-selection", "transaction-closed");
+  pageHeading.textContent = messageText("Semua pesan", "All messages");
+  pageBackButton.hidden = true;
   threadPanel.innerHTML = `<div class="thread-empty"><span class="thread-empty-mark">↗</span><h2>${messageText("Pilih percakapan", "Choose a conversation")}</h2><p>${messageText("Pilih pesan di sebelah kiri untuk melihat obrolan.", "Choose a message on the left to view the conversation.")}</p></div>`;
 }
 
+function inboxDateLabel(value) {
+  if (!value) return "";
+  const timestamp = new Date(`${String(value).replace(" ", "T")}Z`);
+  if (Number.isNaN(timestamp.getTime())) return "";
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const sameDate = (first, second) => first.getFullYear() === second.getFullYear()
+    && first.getMonth() === second.getMonth()
+    && first.getDate() === second.getDate();
+  if (sameDate(timestamp, today)) {
+    return new Intl.DateTimeFormat(currentLanguage === "en" ? "en-US" : "id-ID", {
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(timestamp);
+  }
+  if (sameDate(timestamp, yesterday)) return messageText("Kemarin", "Yesterday");
+  return new Intl.DateTimeFormat(currentLanguage === "en" ? "en-US" : "id-ID", {
+    weekday: "short"
+  }).format(timestamp);
+}
+
 function renderInbox() {
-  const chatLabel = conversations.length === 1
-    ? messageText("chat", "chat")
-    : messageText("chat", "chats");
-  inboxCount.textContent = `${conversations.length} ${chatLabel}`;
+  const unreadTotal = conversations.reduce((total, conversation) => total + Number(conversation.unread_count || 0), 0);
+  inboxCount.textContent = String(conversations.length);
+  inboxUnreadTotal.textContent = `${unreadTotal} ${messageText("pesan baru", "new messages")}`;
   if (!conversations.length) {
     inboxList.innerHTML = `<p class="chat-empty">${messageText("Mulai percakapan dan temui barangmu.", "Start a conversation and find your item.")}</p>`;
     return;
   }
-  inboxList.innerHTML = conversations.map(conversation => {
+  const query = inboxSearch.value.trim().toLocaleLowerCase(currentLanguage === "en" ? "en" : "id");
+  const filteredConversations = conversations.filter(conversation => {
+    const isBuyer = Number(conversation.buyer_id) === currentUser.id;
+    const otherUser = isBuyer ? conversation.seller_name : conversation.buyer_name;
+    return `${otherUser} ${conversation.listing_name} ${conversation.last_message || ""}`
+      .toLocaleLowerCase(currentLanguage === "en" ? "en" : "id")
+      .includes(query);
+  });
+  if (!filteredConversations.length) {
+    inboxList.innerHTML = `<p class="chat-empty">${messageText("Tidak ada percakapan yang cocok.", "No matching conversations.")}</p>`;
+    return;
+  }
+  inboxList.innerHTML = filteredConversations.map(conversation => {
     const isBuyer = Number(conversation.buyer_id) === currentUser.id;
     const otherUser = isBuyer ? conversation.seller_name : conversation.buyer_name;
     const otherUserId = isBuyer ? Number(conversation.seller_id) : Number(conversation.buyer_id);
     const status = conversation.status === "open" ? messageText("Chat aktif", "Active chat") : messageText("Transaksi selesai", "Transaction complete");
     const preview = conversation.last_message || status;
     const unreadCount = Number(conversation.unread_count || 0);
-    return `<button class="inbox-row${Number(conversation.id) === selectedConversationId ? " selected" : ""}" type="button" data-conversation="${Number(conversation.id)}" aria-current="${Number(conversation.id) === selectedConversationId ? "true" : "false"}"><span class="seller-avatar" aria-hidden="true"><img class="inbox-avatar-image" src="api.php?resource=profile_avatar&amp;id=${otherUserId}" alt="" loading="lazy">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><span class="inbox-copy"><strong>${escapeHtml(otherUser)}</strong><small class="inbox-preview">${escapeHtml(preview)}</small><small class="inbox-listing">${escapeHtml(conversation.listing_name)}</small></span>${unreadCount > 0 ? `<span class="unread-badge" aria-label="${unreadCount} ${messageText("pesan belum dibaca", "unread messages")}">${unreadCount}</span>` : '<span aria-hidden="true">›</span>'}</button>`;
+    const timestamp = inboxDateLabel(conversation.last_message_at || conversation.created_at);
+    return `<button class="inbox-row${Number(conversation.id) === selectedConversationId ? " selected" : ""}${unreadCount > 0 ? " unread" : ""}" type="button" data-conversation="${Number(conversation.id)}" aria-current="${Number(conversation.id) === selectedConversationId ? "true" : "false"}"><span class="seller-avatar" aria-hidden="true"><img class="inbox-avatar-image" src="api.php?resource=profile_avatar&amp;id=${otherUserId}" alt="" loading="lazy">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><span class="inbox-copy"><strong>${escapeHtml(otherUser)}</strong><small class="inbox-listing">${escapeHtml(conversation.listing_name)}</small><small class="inbox-preview">${escapeHtml(preview)}</small></span><span class="inbox-row-meta"><time>${escapeHtml(timestamp)}</time>${unreadCount > 0 ? `<span class="unread-badge" aria-label="${unreadCount} ${messageText("pesan belum dibaca", "unread messages")}">${unreadCount}</span>` : ""}</span></button>`;
   }).join("");
 }
 
@@ -258,6 +299,8 @@ async function openConversation(conversationId, preserveNotice = false) {
     const isBuyer = Number(conversation.buyer_id) === currentUser.id;
     const otherUser = isBuyer ? conversation.seller_name : conversation.buyer_name;
     const otherUserId = isBuyer ? Number(conversation.seller_id) : Number(conversation.buyer_id);
+    pageHeading.textContent = otherUser;
+    pageBackButton.hidden = false;
     const closed = conversation.status !== "open";
     const ratingPanel = closed && isBuyer && conversation.completed_by !== null
       ? conversation.seller_rating === null
@@ -267,7 +310,7 @@ async function openConversation(conversationId, preserveNotice = false) {
     const messageList = messages.length
       ? messages.map(message => renderMessage(message, selectedConversationId)).join("")
       : `<p class="chat-empty">${messageText("Belum ada pesan. Mulai obrolan dengan sopan, ya.", "No messages yet. Start a friendly conversation.")}</p>`;
-    threadPanel.innerHTML = `<div class="thread-content"><div class="thread-header"><button class="thread-back" type="button" data-back-inbox>← Pesan</button><span class="seller-avatar">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><div><h2>${escapeHtml(otherUser)}</h2><p>${escapeHtml(conversation.listing_name)} · ${money(Number(conversation.price))}</p></div><button class="thread-report-button" type="button" data-report-user aria-label="Laporkan akun" title="Laporkan akun">⚠</button></div><div class="message-list" id="message-list" aria-live="polite">${messageList}</div>${closed ? `<div class="chat-closed">Transaksi selesai. Chat ini sudah ditutup.</div>${ratingPanel}` : `<div class="chat-photo-preview" id="chat-photo-preview" hidden><img alt="Pratinjau foto yang akan dikirim"><button type="button" data-cancel-photo aria-label="Hapus foto">×</button></div><form class="chat-compose" id="chat-form" data-conversation-id="${selectedConversationId}"><input name="message" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off" aria-label="Tulis pesan"><label class="chat-image-picker" title="Kirim foto"><span aria-hidden="true">📷</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto"></label><button type="button" data-send-message aria-label="Kirim pesan">→</button></form><button class="transaction-report-button" type="button" data-complete-conversation="${selectedConversationId}">Tandai transaksi selesai</button><p class="transaction-report-note">Saat salah satu pihak mengonfirmasi transaksi selesai, chat langsung ditutup.</p>`}<div class="report-modal-backdrop" id="report-modal-backdrop" hidden><section class="report-panel" id="report-panel" role="dialog" aria-modal="true" aria-labelledby="report-title"><button class="report-close-button" type="button" data-close-report aria-label="Tutup formulir laporan">×</button><h3 id="report-title">Laporkan ${escapeHtml(otherUser)}</h3><form id="report-form" data-conversation-id="${selectedConversationId}"><label>Alasan laporan<select name="reason" required><option value="other">Lainnya</option><option value="harassment">Pelecehan atau pesan tidak pantas</option><option value="fraud">Dugaan penipuan</option><option value="inappropriate_image">Foto tidak pantas</option></select></label><label>Ceritakan singkat<textarea name="details" maxlength="1000" required placeholder="Jelaskan apa yang perlu diperiksa admin..."></textarea></label><button type="submit">Kirim laporan</button></form></div></div>`;
+    threadPanel.innerHTML = `<div class="thread-content"><div class="thread-header"><span class="seller-avatar">${escapeHtml(otherUser.charAt(0).toLocaleUpperCase("id"))}</span><div><h2>${escapeHtml(otherUser)}</h2><p>${messageText("Mahasiswa SecondSpace", "SecondSpace student")}</p></div><button class="thread-report-button" type="button" data-report-user aria-label="Laporkan akun" title="Laporkan akun">⚠</button></div><article class="thread-listing-card"><img src="api.php?resource=listing_image&amp;id=${Number(conversation.listing_id)}" alt="${escapeHtml(conversation.listing_name)}" loading="lazy"><div><span class="thread-listing-label">${messageText("BARANG YANG DITANYAKAN", "ITEM YOU ASKED ABOUT")}</span><strong>${escapeHtml(conversation.listing_name)}</strong><small>${money(Number(conversation.price))}</small></div><span class="thread-listing-arrow" aria-hidden="true">›</span></article><div class="message-list" id="message-list" aria-live="polite">${messageList}</div>${closed ? `<div class="chat-closed">Transaksi selesai. Chat ini sudah ditutup.</div>${ratingPanel}` : `<div class="chat-photo-preview" id="chat-photo-preview" hidden><img alt="Pratinjau foto yang akan dikirim"><button type="button" data-cancel-photo aria-label="Hapus foto">×</button></div><form class="chat-compose" id="chat-form" data-conversation-id="${selectedConversationId}"><label class="chat-image-picker" title="Kirim foto"><span aria-hidden="true">＋</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto"></label><input name="message" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off" aria-label="Tulis pesan"><button type="button" data-send-message aria-label="Kirim pesan">➤</button></form><button class="transaction-report-button" type="button" data-complete-conversation="${selectedConversationId}">Tandai transaksi selesai</button><p class="transaction-report-note">Saat salah satu pihak mengonfirmasi transaksi selesai, chat langsung ditutup.</p>`}<div class="report-modal-backdrop" id="report-modal-backdrop" hidden><section class="report-panel" id="report-panel" role="dialog" aria-modal="true" aria-labelledby="report-title"><button class="report-close-button" type="button" data-close-report aria-label="Tutup formulir laporan">×</button><h3 id="report-title">Laporkan ${escapeHtml(otherUser)}</h3><form id="report-form" data-conversation-id="${selectedConversationId}"><label>Alasan laporan<select name="reason" required><option value="other">Lainnya</option><option value="harassment">Pelecehan atau pesan tidak pantas</option><option value="fraud">Dugaan penipuan</option><option value="inappropriate_image">Foto tidak pantas</option></select></label><label>Ceritakan singkat<textarea name="details" maxlength="1000" required placeholder="Jelaskan apa yang perlu diperiksa admin..."></textarea></label><button type="submit">Kirim laporan</button></form></div></div>`;
     attachProfileAvatar(threadPanel.querySelector(".thread-header .seller-avatar"), otherUserId);
     localizeThreadUi();
     const composer = threadPanel.querySelector(".chat-compose");
@@ -281,15 +324,6 @@ async function openConversation(conversationId, preserveNotice = false) {
       footerAnchor.parentNode.insertBefore(footer, footerAnchor);
       if (photoPreview) footer.append(photoPreview);
       footer.append(composer, completeButton, transactionNote);
-    }
-    const cameraEmoji = threadPanel.querySelector(".chat-image-picker > span");
-    if (cameraEmoji) {
-      const cameraIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      cameraIcon.setAttribute("class", "icon");
-      cameraIcon.setAttribute("viewBox", "0 0 24 24");
-      cameraIcon.setAttribute("aria-hidden", "true");
-      cameraIcon.innerHTML = '<path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/>';
-      cameraEmoji.replaceWith(cameraIcon);
     }
     layout.classList.toggle("transaction-closed", closed);
     layout.classList.add("has-selection");
@@ -399,6 +433,15 @@ document.addEventListener("change", event => {
 });
 
 document.addEventListener("click", async event => {
+  if (event.target.closest("#messages-back-button")) {
+    selectedConversationId = null;
+    emptyThread();
+    renderInbox();
+    const url = new URL(window.location.href);
+    url.searchParams.delete("conversation_id");
+    window.history.replaceState({}, "", url);
+    return;
+  }
   if (event.target.closest("[data-close-report]")) {
     hideReportForm();
     return;
@@ -430,7 +473,9 @@ document.addEventListener("click", async event => {
     return;
   }
   if (event.target.closest("[data-back-inbox]")) {
-    layout.classList.remove("has-selection");
+    selectedConversationId = null;
+    emptyThread();
+    renderInbox();
     return;
   }
   if (event.target.closest("[data-report-user]")) {
@@ -469,6 +514,8 @@ document.addEventListener("click", async event => {
     }
   }
 });
+
+inboxSearch.addEventListener("input", renderInbox);
 
 document.addEventListener("submit", async event => {
   if (event.target.id === "chat-form") {

@@ -455,13 +455,17 @@ try {
                 'SELECT c.id, c.listing_id, c.status, c.created_at, c.completed_at, c.buyer_id, c.seller_id,
                         l.name AS listing_name, l.price, buyer.name AS buyer_name, seller.name AS seller_name,
                         (SELECT body FROM conversation_messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_message,
+                        (SELECT created_at FROM conversation_messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_message_at,
                         (SELECT COUNT(*) FROM conversation_messages WHERE conversation_id = c.id AND sender_id != :user_id AND read_at IS NULL) AS unread_count
                  FROM conversations c
                  INNER JOIN marketplace_listings l ON l.id = c.listing_id
                  INNER JOIN users buyer ON buyer.id = c.buyer_id
                  INNER JOIN users seller ON seller.id = c.seller_id
                  WHERE c.buyer_id = :buyer_id OR c.seller_id = :seller_id
-                 ORDER BY c.created_at DESC'
+                 ORDER BY COALESCE(
+                     (SELECT created_at FROM conversation_messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1),
+                     c.created_at
+                 ) DESC'
             );
             $statement->execute(['user_id' => $userId, 'buyer_id' => $userId, 'seller_id' => $userId]);
             respond(200, ['data' => $statement->fetchAll()]);
