@@ -660,7 +660,9 @@
     .chat-dialog::backdrop { background: var(--paper); }
     .chat-layout { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .chat-sidebar { position: absolute; inset: 0; background: var(--paper); z-index: 2; }
-    .chat-sidebar-head { height: 105px; display: flex; flex-direction: column; justify-content: center; padding: 15px 30px 12px; border-bottom: 1px solid var(--line); }
+    .chat-sidebar-head { position: relative; height: 105px; display: flex; flex-direction: column; justify-content: center; padding: 15px 30px 12px; border-bottom: 1px solid var(--line); }
+    .chat-list-close { position: absolute; top: 50%; right: 24px; width: 52px; height: 52px; transform: translateY(-50%); }
+    .chat-list-close:hover { transform: translateY(-50%) scale(1.05); }
     .chat-kicker { margin: 0 0 8px; color: var(--maroon); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     .chat-sidebar-head h2 { margin: 0; color: var(--navy); font-family: "Playfair Display", serif; font-size: 34px; font-weight: 600; }
     .chat-sidebar-tools { height: 104px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 22px 4.8vw; border-bottom: 1px solid var(--line); }
@@ -669,7 +671,7 @@
     .chat-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--navy); font-size: 14px; }
     .chat-search input::placeholder { color: #98a0aa; }
     .chat-new-count { height: 48px; display: grid; place-items: center; padding: 0 18px; border-radius: 24px; background: #dff0b7; color: var(--navy); font-size: 13px; font-weight: 800; white-space: nowrap; }
-    .chat-thread-list { height: calc(100% - 209px); overflow-y: auto; }
+    .chat-thread-list { height: calc(100% - 209px); min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
     .chat-thread { width: 100%; min-height: 140px; display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 22px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 20px 4.8vw; text-align: left; cursor: pointer; }
     .chat-thread:hover { background: #faf8f3; }
     .chat-thread-avatar { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: #dcecae; color: var(--navy); font: 700 18px "DM Sans", sans-serif; }
@@ -693,7 +695,7 @@
     .chat-person strong { display: block; color: var(--navy); font: 700 21px "Playfair Display", serif; }
     .chat-person span { display: block; margin-top: 4px; color: #687c72; font-size: 11px; }
     .chat-detail-close { justify-self: end; position: static; width: 58px; height: 58px; }
-    .chat-messages { overflow-y: auto; padding: 34px max(7vw, 80px) 26px; background: #fffefa; }
+    .chat-messages { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 34px max(7vw, 80px) 26px; background: #fffefa; }
     .chat-item-card { max-width: 610px; margin: 0 auto 28px; display: grid; grid-template-columns: 86px 1fr 20px; align-items: center; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(20,38,61,.07); }
     .chat-item-card img { width: 86px; height: 86px; border-radius: 12px; object-fit: cover; background: #eeeae1; }
     .chat-item-card small { color: #d94f4f; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
@@ -962,6 +964,9 @@
         <div class="chat-sidebar-head">
           <p class="chat-kicker" data-i18n="chatKicker">Kotak Masuk</p>
           <h2 id="chat-dialog-title" data-i18n="chatTitle">Chat</h2>
+          <button class="close-button chat-list-close" id="close-chat-list" type="button" aria-label="Tutup chat" data-i18n-aria="closeChat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
         </div>
         <div class="chat-sidebar-tools">
           <label class="chat-search">
@@ -1483,6 +1488,7 @@
       document.querySelector(".chat-layout").classList.remove("detail-open");
       activeChatThreadId = null;
     });
+    document.getElementById("close-chat-list").addEventListener("click", () => chatDialog.close());
     document.getElementById("close-sell-dialog").addEventListener("click", () => sellDialog.close());
     sellImageInput.addEventListener("change", () => {
       const file = sellImageInput.files[0];
