@@ -231,6 +231,7 @@ try {
                     'listing_name' => $thread['listing_name'],
                     'price' => (int) $thread['price'],
                     'location' => $thread['location'],
+                    'listing_image' => 'api.php?resource=listing_image&id=' . (int) $thread['listing_id'],
                     'counterpart' => $counterpart,
                     'last_message' => $thread['last_message'],
                     'last_message_at' => $thread['last_message_at'],
