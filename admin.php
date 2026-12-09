@@ -587,9 +587,8 @@ $pageTitle = $isAuthenticated
     .user-student-id-form button{height:32px;border:0;border-radius:4px;padding:0 9px;background:#17243d;color:#fff;font-size:9px;font-weight:700;cursor:pointer}
   </style>
   <style>
-    .brand-logo{display:block;width:128px;height:auto}
-    .login-brand .brand-logo{width:112px}
-    @media(max-width:820px){.sidebar .brand-logo{width:42px}}
+    .brand-name{font:600 14px/1.2 "DM Sans",sans-serif;letter-spacing:0}
+    @media(max-width:820px){.sidebar .brand-name{display:block;font-size:8px;letter-spacing:-.3px;text-align:center;overflow-wrap:anywhere}}
   </style>
 </head>
 <body>
@@ -597,7 +596,7 @@ $pageTitle = $isAuthenticated
   <main class="login-page">
     <section class="login-card" aria-labelledby="login-title">
       <a class="brand login-brand" href="index.php" aria-label="SecondSpace beranda">
-        <img class="brand-logo" src="secondspace-logo.png" alt="">
+        <span class="brand-name">SecondSpace</span>
       </a>
       <div class="eyebrow">AREA KHUSUS PENGELOLA</div>
       <h1 id="login-title">Masuk ke dashboard.</h1>
@@ -626,7 +625,7 @@ $pageTitle = $isAuthenticated
   <div class="admin-layout">
     <aside class="sidebar">
       <a class="brand" href="index.php" aria-label="SecondSpace marketplace">
-        <img class="brand-logo" src="secondspace-logo.png" alt="">
+        <span class="brand-name">SecondSpace</span>
       </a>
       <p class="side-caption">WORKSPACE</p>
       <a class="side-link <?= $adminPage === 'overview' ? 'active' : '' ?>" href="admin.php?page=overview" title="Ringkasan" <?= $adminPage === 'overview' ? 'aria-current="page"' : '' ?>>

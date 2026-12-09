@@ -489,22 +489,11 @@
     }
     .footer-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .footer-brand .brand {
-      position: relative;
-      display: block;
-      width: 46px;
-      height: 46px;
-      flex: 0 0 46px;
-      overflow: hidden;
-      border-radius: 50%;
-      background: #fff;
-    }
-    .footer-brand .brand-logo {
-      position: absolute;
-      top: 0;
-      left: -29px;
-      width: 104px;
-      max-width: none;
-      max-height: none;
+      flex: 0 0 auto;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
     }
     .footer-brand p { max-width: 260px; margin: 0; font-size: 9px; line-height: 1.5; }
     .copyright {
@@ -776,7 +765,7 @@
     <div class="footer-bottom">
       <div class="copyright" data-i18n="copyright">2026 © SecondSpace. Barang lama, ruang baru.</div>
       <div class="footer-brand">
-        <a class="brand" href="#" aria-label="SecondSpace beranda"><img class="brand-logo" src="secondspace-logo.png" alt=""></a>
+        <a class="brand" href="#" aria-label="SecondSpace beranda">SecondSpace</a>
         <p data-i18n="footerDescription">A considered marketplace for thoughtful things and the people who make them.</p>
       </div>
     </div>

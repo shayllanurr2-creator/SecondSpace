@@ -57,14 +57,14 @@ $csrfToken = userCsrfToken();
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="theme.js?v=8"></script>
-  <link rel="stylesheet" href="auth.css?v=20">
+  <link rel="stylesheet" href="auth.css?v=21">
 </head>
 <body>
   <main class="auth-page">
     <div class="auth-shell">
     <aside class="auth-visual" aria-labelledby="auth-visual-title">
       <a class="auth-brand auth-visual-brand" href="login.php" aria-label="SecondSpace">
-        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
+        SecondSpace
       </a>
       <div class="auth-visual-copy">
         <span class="auth-visual-kicker"><span></span> MARKETPLACE ANAK KAMPUS</span>
@@ -85,7 +85,7 @@ $csrfToken = userCsrfToken();
     </aside>
     <section class="auth-card" aria-labelledby="auth-title">
       <a class="auth-brand" href="login.php" aria-label="SecondSpace">
-        <img class="auth-brand-logo" src="secondspace-logo.png" alt="">
+        SecondSpace
       </a>
       <div class="auth-eyebrow">RUANG KEDUA UNTUK BARANGMU</div>
       <h1 id="auth-title">Senang melihatmu lagi.</h1>

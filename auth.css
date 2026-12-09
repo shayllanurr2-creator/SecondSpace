@@ -70,12 +70,6 @@ body {
   font-weight: 500;
 }
 
-.auth-brand-logo {
-  display: block;
-  width: 126px;
-  height: auto;
-}
-
 .auth-eyebrow {
   margin-bottom: 10px;
   color: #78847b;
