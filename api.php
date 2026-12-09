@@ -275,8 +275,12 @@ try {
         $userId = requireApiUser();
         requireApiCsrf();
         $body = readJsonBody();
+        $sessionUser = $_SESSION['user'] ?? null;
+        if (!is_array($sessionUser)) {
+            throw new ApiException('Sesi pengguna tidak valid. Silakan masuk kembali.', 401);
+        }
         $name = validateText($body, 'name', 60);
-        $campus = validateText($body, 'campus', 120);
+        $campus = validateText($sessionUser, 'campus', 120);
         $province = validateText($body, 'province', 80);
         $category = validateText($body, 'category', 80);
         $condition = validateText($body, 'condition', 40);

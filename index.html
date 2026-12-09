@@ -590,6 +590,72 @@
     .product-detail-seller strong { display: block; color: var(--navy); font-size: 12px; }
     .product-detail-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
     .product-detail-actions button { min-height: 43px; padding: 0 10px; font-size: 10px; }
+    .sell-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 32px;
+      color: white;
+      background: var(--navy);
+    }
+    .sell-banner h2 {
+      margin: 0;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 500;
+    }
+    .sell-banner p { margin: 9px 0 0; color: rgba(255,255,255,.75); font-size: 11px; line-height: 1.7; }
+    .sell-dialog {
+      width: min(650px, calc(100% - 32px));
+      max-height: min(90vh, 820px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .sell-dialog::backdrop { background: rgba(13, 23, 35, .65); }
+    .sell-dialog-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 26px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .sell-dialog-head h2 { margin: 0; color: var(--navy); font-family: "Playfair Display", serif; font-size: 25px; font-weight: 500; }
+    .sell-dialog-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .sell-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 22px 26px 26px; }
+    .sell-form-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .sell-form-field.full { grid-column: 1 / -1; }
+    .sell-form-field > span { color: var(--navy); font-size: 10px; font-weight: 700; }
+    .sell-form-field input, .sell-form-field select, .sell-form-field textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      outline: 0;
+      color: var(--ink);
+      background: white;
+      font-size: 11px;
+    }
+    .sell-form-field input:focus, .sell-form-field select:focus, .sell-form-field textarea:focus { border-color: var(--maroon); }
+    .sell-form-field textarea { min-height: 90px; resize: vertical; }
+    .sell-form-field small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .sell-form-field input[type="file"] { min-height: auto; padding: 9px; }
+    .sell-image-preview { width: 100%; max-height: 220px; object-fit: contain; background: var(--cream); }
+    .sell-form-status { grid-column: 1 / -1; margin: 0; font-size: 10px; line-height: 1.6; }
+    .sell-form-status { padding: 10px 12px; color: var(--navy); background: #f0eee8; }
+    .sell-form-status.error { color: #842e38; background: #faecec; }
+    .sell-form .button-primary { grid-column: 1 / -1; width: 100%; }
+    .sell-form .button-primary:disabled { cursor: wait; opacity: .7; }
     @media (max-width: 900px) {
       .header-main { padding: 0 22px; gap: 16px; }
       .search-wrap { width: 155px; }
@@ -638,6 +704,10 @@
       .product-detail-content { grid-template-columns: 1fr; gap: 14px; padding: 0 18px 22px; }
       .product-detail-image { max-height: 38vh; min-height: 210px; }
       .product-detail-copy { padding: 0; }
+      .sell-banner { align-items: flex-start; flex-direction: column; padding: 25px 20px; }
+      .sell-form { grid-template-columns: 1fr; padding: 19px 18px 22px; }
+      .sell-form-field.full, .sell-form-status, .sell-form .button-primary { grid-column: 1; }
+      .sell-dialog-head { padding: 20px 18px 16px; }
       .site-footer { padding: 35px 22px 20px; }
       .footer-bottom { align-items: flex-start; flex-direction: column; gap: 12px; }
     }
@@ -677,6 +747,9 @@
           <option value="id">ID</option>
           <option value="en">EN</option>
         </select>
+        <button class="icon-button" type="button" aria-label="Jual Barang" data-i18n-aria="sellButton" id="header-sell-button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
         <button class="icon-button mobile-menu" type="button" aria-label="Menu" data-i18n-aria="menu" id="menu-button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -745,6 +818,17 @@
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
     </section>
 
+    <section class="section" id="sell">
+      <div class="sell-banner">
+        <div>
+          <p class="section-kicker" data-i18n="sellKicker">Beri barangmu pemilik baru</p>
+          <h2 data-i18n="sellTitle">Jual barang yang masih layak pakai</h2>
+          <p data-i18n="sellDescription">Tambahkan foto dan detail barang. Pengajuan akan ditinjau sebelum ditampilkan.</p>
+        </div>
+        <button class="button-primary" id="open-sell-dialog" type="button" data-i18n="sellButton">Jual Barang</button>
+      </div>
+    </section>
+
     <section class="section" id="story" style="padding-top:0">
       <div class="story-banner">
         <div class="story-image" role="img" aria-label="Ruang butik dengan koleksi pilihan"></div>
@@ -794,6 +878,68 @@
     </div>
     <div class="product-detail-content" id="product-detail-content"></div>
   </dialog>
+  <dialog class="sell-dialog" id="sell-dialog" aria-labelledby="sell-dialog-title">
+    <div class="sell-dialog-head">
+      <div>
+        <h2 id="sell-dialog-title" data-i18n="sellTitle">Jual barang yang masih layak pakai</h2>
+        <p data-i18n="sellReviewNote">Barang akan ditinjau admin sebelum tampil di marketplace.</p>
+      </div>
+      <button class="close-button" id="close-sell-dialog" type="button" aria-label="Tutup formulir jual barang" data-i18n-aria="closeSellForm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form class="sell-form" id="sell-form">
+      <label class="sell-form-field full" for="sell-image">
+        <span data-i18n="sellPhoto">Foto barang</span>
+        <input id="sell-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <small data-i18n="sellPhotoHint">Format JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.</small>
+        <img class="sell-image-preview" id="sell-image-preview" alt="" hidden>
+      </label>
+      <label class="sell-form-field" for="sell-name">
+        <span data-i18n="sellName">Nama barang</span>
+        <input id="sell-name" name="name" type="text" maxlength="60" required>
+      </label>
+      <label class="sell-form-field" for="sell-category">
+        <span data-i18n="sellCategory">Kategori</span>
+        <select id="sell-category" name="category" required>
+          <option value="" data-i18n="chooseCategory">Pilih kategori</option>
+          <option value="Pakaian" data-i18n="sellCategoryClothing">Pakaian</option>
+          <option value="Buku" data-i18n="sellCategoryBooks">Buku</option>
+          <option value="Elektronik" data-i18n="sellCategoryElectronics">Elektronik</option>
+          <option value="Perlengkapan kos" data-i18n="sellCategoryDorm">Perlengkapan kos</option>
+          <option value="Kuliah" data-i18n="sellCategoryStudy">Perlengkapan kuliah</option>
+          <option value="Lainnya" data-i18n="sellCategoryOther">Lainnya</option>
+        </select>
+      </label>
+      <label class="sell-form-field" for="sell-condition">
+        <span data-i18n="sellCondition">Kondisi</span>
+        <select id="sell-condition" name="condition" required>
+          <option value="" data-i18n="chooseCondition">Pilih kondisi</option>
+          <option value="Like new" data-i18n="conditionLikeNew">Seperti baru</option>
+          <option value="Sangat baik" data-i18n="conditionVeryGood">Sangat baik</option>
+          <option value="Bekas baik" data-i18n="conditionUsedGood">Bekas baik</option>
+        </select>
+      </label>
+      <label class="sell-form-field" for="sell-price">
+        <span data-i18n="sellPrice">Harga (Rp)</span>
+        <input id="sell-price" name="price" type="number" min="1000" max="2000000000" step="1" inputmode="numeric" required>
+      </label>
+      <label class="sell-form-field" for="sell-province">
+        <span data-i18n="sellProvince">Provinsi</span>
+        <input id="sell-province" name="province" type="text" maxlength="80" required>
+      </label>
+      <label class="sell-form-field" for="sell-location">
+        <span data-i18n="sellLocation">Lokasi / area COD</span>
+        <input id="sell-location" name="location" type="text" maxlength="80" required>
+      </label>
+      <label class="sell-form-field full" for="sell-description">
+        <span data-i18n="sellDescriptionLabel">Deskripsi</span>
+        <textarea id="sell-description" name="description" maxlength="300" required></textarea>
+      </label>
+      <p class="sell-form-status" id="sell-form-status" role="status" aria-live="polite" hidden></p>
+      <button class="button-primary" id="sell-submit" type="submit" data-i18n="submitListing">Kirim untuk ditinjau</button>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -822,6 +968,22 @@
         shoppingBag: "Keranjang belanja", yourBag: "Keranjangmu", closeCart: "Tutup keranjang",
         subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): sepakati lokasi bertemu langsung dengan penjual, lalu bayar saat serah terima.",
         checkout: "Cara transaksi COD",
+        sellKicker: "Beri barangmu pemilik baru", sellTitle: "Jual barang yang masih layak pakai",
+        sellDescription: "Tambahkan foto dan detail barang. Pengajuan akan ditinjau sebelum ditampilkan.",
+        sellButton: "Jual Barang", closeSellForm: "Tutup formulir jual barang",
+        sellReviewNote: "Barang akan ditinjau admin sebelum tampil di marketplace.",
+        sellPhoto: "Foto barang", sellPhotoHint: "Format JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.",
+        sellName: "Nama barang", sellCategory: "Kategori", chooseCategory: "Pilih kategori",
+        sellCategoryClothing: "Pakaian", sellCategoryBooks: "Buku", sellCategoryElectronics: "Elektronik",
+        sellCategoryDorm: "Perlengkapan kos", sellCategoryStudy: "Perlengkapan kuliah", sellCategoryOther: "Lainnya",
+        sellCondition: "Kondisi", chooseCondition: "Pilih kondisi", conditionLikeNew: "Seperti baru",
+        conditionVeryGood: "Sangat baik", conditionUsedGood: "Bekas baik", sellPrice: "Harga (Rp)",
+        sellProvince: "Provinsi", sellLocation: "Lokasi / area COD", sellDescriptionLabel: "Deskripsi",
+        submitListing: "Kirim untuk ditinjau", submittingListing: "Mengirim...",
+        listingSubmitted: "Barang berhasil dikirim dan menunggu persetujuan admin.",
+        listingFailed: "Barang belum bisa dikirim. Coba lagi.", imageInvalid: "Pilih foto JPEG, PNG, atau WebP.",
+        imageTooLarge: "Ukuran foto maksimal 2 MB.", imageReadFailed: "Foto tidak dapat dibaca.",
+        csrfExpired: "Sesi keamanan berakhir. Muat ulang halaman lalu coba lagi.",
         categories: {
           Clothing: "Pakaian", Books: "Buku", Electronics: "Elektronik",
           "Dorm supplies": "Perlengkapan kos", "Study supplies": "Perlengkapan kuliah", Other: "Lainnya"
@@ -884,6 +1046,22 @@
         shoppingBag: "Shopping bag", yourBag: "Your bag", closeCart: "Close shopping bag",
         subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): agree on a meeting place with the seller, then pay in person at handover.",
         checkout: "COD instructions",
+        sellKicker: "Give your item a new owner", sellTitle: "Sell something still in good condition",
+        sellDescription: "Add a photo and item details. Your submission will be reviewed before it is listed.",
+        sellButton: "Sell an item", closeSellForm: "Close sell-item form",
+        sellReviewNote: "An admin will review the item before it appears in the marketplace.",
+        sellPhoto: "Item photo", sellPhotoHint: "JPEG, PNG, or WebP. Maximum size 2 MB.",
+        sellName: "Item name", sellCategory: "Category", chooseCategory: "Choose a category",
+        sellCategoryClothing: "Clothing", sellCategoryBooks: "Books", sellCategoryElectronics: "Electronics",
+        sellCategoryDorm: "Dorm supplies", sellCategoryStudy: "Study supplies", sellCategoryOther: "Other",
+        sellCondition: "Condition", chooseCondition: "Choose a condition", conditionLikeNew: "Like new",
+        conditionVeryGood: "Very good", conditionUsedGood: "Good used condition", sellPrice: "Price (IDR)",
+        sellProvince: "Province", sellLocation: "Location / COD area", sellDescriptionLabel: "Description",
+        submitListing: "Send for review", submittingListing: "Sending...",
+        listingSubmitted: "Item submitted and waiting for admin approval.",
+        listingFailed: "The item could not be submitted. Please try again.", imageInvalid: "Choose a JPEG, PNG, or WebP photo.",
+        imageTooLarge: "The photo must be 2 MB or smaller.", imageReadFailed: "The photo could not be read.",
+        csrfExpired: "Your security session expired. Reload the page and try again.",
         categories: {
           Clothing: "Clothing", Books: "Books", Electronics: "Electronics",
           "Dorm supplies": "Dorm supplies", "Study supplies": "Study supplies", Other: "Other"
@@ -962,6 +1140,133 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
     }
+
+    const sellDialog = document.getElementById("sell-dialog");
+    const sellForm = document.getElementById("sell-form");
+    const sellImageInput = document.getElementById("sell-image");
+    const sellImagePreview = document.getElementById("sell-image-preview");
+    const sellFormStatus = document.getElementById("sell-form-status");
+    const sellSubmitButton = document.getElementById("sell-submit");
+    let sellPreviewUrl = "";
+
+    function setSellFormStatus(message, isError = false) {
+      sellFormStatus.textContent = message;
+      sellFormStatus.classList.toggle("error", isError);
+      sellFormStatus.hidden = false;
+    }
+
+    function readImageDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          if (typeof reader.result !== "string") {
+            reject(new Error(t("imageReadFailed")));
+            return;
+          }
+          resolve(reader.result);
+        });
+        reader.addEventListener("error", () => reject(new Error(t("imageReadFailed"))));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const openSellDialog = () => {
+      if (!isAuthenticated) {
+        window.location.assign("login.php");
+        return;
+      }
+      sellFormStatus.hidden = true;
+      sellDialog.showModal();
+    };
+
+    document.getElementById("open-sell-dialog").addEventListener("click", openSellDialog);
+    document.getElementById("header-sell-button").addEventListener("click", openSellDialog);
+    document.getElementById("close-sell-dialog").addEventListener("click", () => sellDialog.close());
+    sellImageInput.addEventListener("change", () => {
+      const file = sellImageInput.files[0];
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        sellImageInput.value = "";
+        if (sellPreviewUrl) URL.revokeObjectURL(sellPreviewUrl);
+        sellPreviewUrl = "";
+        sellImagePreview.removeAttribute("src");
+        sellImagePreview.hidden = true;
+        setSellFormStatus(t("imageInvalid"), true);
+        return;
+      }
+      if (file.size > 2000000) {
+        sellImageInput.value = "";
+        if (sellPreviewUrl) URL.revokeObjectURL(sellPreviewUrl);
+        sellPreviewUrl = "";
+        sellImagePreview.removeAttribute("src");
+        sellImagePreview.hidden = true;
+        setSellFormStatus(t("imageTooLarge"), true);
+        return;
+      }
+      if (sellPreviewUrl) URL.revokeObjectURL(sellPreviewUrl);
+      sellPreviewUrl = URL.createObjectURL(file);
+      sellImagePreview.src = sellPreviewUrl;
+      sellImagePreview.alt = file.name;
+      sellImagePreview.hidden = false;
+      sellFormStatus.hidden = true;
+    });
+    sellForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const imageFile = sellImageInput.files[0];
+      const csrfToken = document.querySelector("main").dataset.userCsrfToken;
+      if (!/^[a-f0-9]{64}$/.test(csrfToken)) {
+        setSellFormStatus(t("csrfExpired"), true);
+        return;
+      }
+      if (!imageFile) {
+        setSellFormStatus(t("imageInvalid"), true);
+        return;
+      }
+
+      sellSubmitButton.disabled = true;
+      sellSubmitButton.textContent = t("submittingListing");
+      sellFormStatus.hidden = true;
+      try {
+        const response = await fetch("api.php?resource=listings", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken
+          },
+          body: JSON.stringify({
+            name: document.getElementById("sell-name").value.trim(),
+            category: document.getElementById("sell-category").value,
+            condition: document.getElementById("sell-condition").value,
+            price: Number(document.getElementById("sell-price").value),
+            province: document.getElementById("sell-province").value.trim(),
+            location: document.getElementById("sell-location").value.trim(),
+            description: document.getElementById("sell-description").value.trim(),
+            image: await readImageDataUrl(imageFile)
+          })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result && typeof result.error === "string" ? result.error : t("listingFailed"));
+        }
+        if (!result || !result.data || !Number.isInteger(result.data.listing_id)) {
+          throw new Error(t("listingFailed"));
+        }
+
+        sellForm.reset();
+        if (sellPreviewUrl) URL.revokeObjectURL(sellPreviewUrl);
+        sellPreviewUrl = "";
+        sellImagePreview.removeAttribute("src");
+        sellImagePreview.hidden = true;
+        sellDialog.close();
+        showToast(t("listingSubmitted"));
+      } catch (error) {
+        setSellFormStatus(error instanceof Error ? error.message : t("listingFailed"), true);
+      } finally {
+        sellSubmitButton.disabled = false;
+        sellSubmitButton.textContent = t("submitListing");
+      }
+    });
 
     function logOut() {
       const csrfToken = document.querySelector("main").dataset.userCsrfToken;
