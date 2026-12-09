@@ -148,7 +148,7 @@ function validateImageData(array $body, string $field = 'image'): array
 try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $resource = $_GET['resource'] ?? 'products';
-    $supportedResources = ['products', 'health', 'transactions', 'listings', 'listing_image'];
+    $supportedResources = ['products', 'health', 'transactions', 'listings', 'listing_image', 'chats', 'chat_messages'];
     if (!is_string($resource) || !in_array($resource, $supportedResources, true)) {
         throw new ApiException('Resource tidak ditemukan.', 404);
     }
@@ -197,6 +197,136 @@ try {
         header('X-Content-Type-Options: nosniff');
         echo base64_decode($image['image_data'], true);
         exit;
+    }
+
+    if ($resource === 'chats') {
+        $userId = requireApiUser();
+        requireApiCsrf();
+        $database = getDatabase();
+
+        if ($method === 'GET') {
+            $statement = $database->prepare(
+                "SELECT t.id, t.listing_id, t.buyer_id, t.seller_id, t.updated_at,
+                        l.name AS listing_name, l.price, l.location,
+                        buyer.name AS buyer_name, seller.name AS seller_name,
+                        (SELECT cm.message FROM chat_messages cm
+                         WHERE cm.thread_id = t.id ORDER BY cm.created_at DESC, cm.id DESC LIMIT 1) AS last_message,
+                        (SELECT cm.created_at FROM chat_messages cm
+                         WHERE cm.thread_id = t.id ORDER BY cm.created_at DESC, cm.id DESC LIMIT 1) AS last_message_at
+                 FROM chat_threads t
+                 INNER JOIN marketplace_listings l ON l.id = t.listing_id
+                 INNER JOIN users buyer ON buyer.id = t.buyer_id
+                 INNER JOIN users seller ON seller.id = t.seller_id
+                 WHERE t.buyer_id = :user_id OR t.seller_id = :user_id
+                 ORDER BY t.updated_at DESC"
+            );
+            $statement->execute(['user_id' => $userId]);
+            $threads = array_map(static function (array $thread) use ($userId): array {
+                $counterpart = (int) $thread['buyer_id'] === $userId
+                    ? $thread['seller_name']
+                    : $thread['buyer_name'];
+                return [
+                    'id' => (int) $thread['id'],
+                    'listing_id' => (int) $thread['listing_id'],
+                    'listing_name' => $thread['listing_name'],
+                    'price' => (int) $thread['price'],
+                    'location' => $thread['location'],
+                    'counterpart' => $counterpart,
+                    'last_message' => $thread['last_message'],
+                    'last_message_at' => $thread['last_message_at'],
+                ];
+            }, $statement->fetchAll());
+            respond(200, ['data' => $threads]);
+        }
+
+        if ($method !== 'POST') {
+            header('Allow: GET, POST');
+            throw new ApiException('Metode tidak diizinkan.', 405);
+        }
+
+        $body = readJsonBody();
+        $listingId = filter_var($body['listing_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($listingId === false) {
+            throw new ApiException('ID barang tidak valid.', 422);
+        }
+        $statement = $database->prepare(
+            "SELECT id, seller_user_id FROM marketplace_listings
+             WHERE id = :id AND status = 'active' AND moderation_status = 'approved'"
+        );
+        $statement->execute(['id' => $listingId]);
+        $listing = $statement->fetch();
+        if ($listing === false) {
+            throw new ApiException('Barang tidak ditemukan atau belum disetujui.', 404);
+        }
+        $sellerId = (int) $listing['seller_user_id'];
+        if ($sellerId === $userId) {
+            throw new ApiException('Anda tidak dapat memulai chat untuk barang milik sendiri.', 422);
+        }
+        $statement = $database->prepare(
+            'SELECT id FROM chat_threads WHERE listing_id = :listing_id AND buyer_id = :buyer_id'
+        );
+        $statement->execute(['listing_id' => $listingId, 'buyer_id' => $userId]);
+        $thread = $statement->fetch();
+        if ($thread === false) {
+            $statement = $database->prepare(
+                'INSERT INTO chat_threads (listing_id, buyer_id, seller_id) VALUES (:listing_id, :buyer_id, :seller_id)'
+            );
+            $statement->execute([
+                'listing_id' => $listingId,
+                'buyer_id' => $userId,
+                'seller_id' => $sellerId,
+            ]);
+            $threadId = (int) $database->lastInsertId();
+        } else {
+            $threadId = (int) $thread['id'];
+        }
+        respond(201, ['data' => ['thread_id' => $threadId]]);
+    }
+
+    if ($resource === 'chat_messages') {
+        $userId = requireApiUser();
+        requireApiCsrf();
+        $database = getDatabase();
+        $threadId = filter_var($_GET['thread_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($threadId === false) {
+            throw new ApiException('ID percakapan tidak valid.', 400);
+        }
+        $statement = $database->prepare(
+            'SELECT id FROM chat_threads WHERE id = :thread_id AND (buyer_id = :user_id OR seller_id = :user_id)'
+        );
+        $statement->execute(['thread_id' => $threadId, 'user_id' => $userId]);
+        if ($statement->fetch() === false) {
+            throw new ApiException('Percakapan tidak ditemukan.', 404);
+        }
+
+        if ($method === 'GET') {
+            $statement = $database->prepare(
+                'SELECT cm.id, cm.sender_id, cm.message, cm.created_at, u.name AS sender_name
+                 FROM chat_messages cm
+                 INNER JOIN users u ON u.id = cm.sender_id
+                 WHERE cm.thread_id = :thread_id
+                 ORDER BY cm.created_at ASC, cm.id ASC'
+            );
+            $statement->execute(['thread_id' => $threadId]);
+            respond(200, ['data' => $statement->fetchAll()]);
+        }
+        if ($method !== 'POST') {
+            header('Allow: GET, POST');
+            throw new ApiException('Metode tidak diizinkan.', 405);
+        }
+        $body = readJsonBody();
+        $message = validateText($body, 'message', 1000);
+        $statement = $database->prepare(
+            'INSERT INTO chat_messages (thread_id, sender_id, message) VALUES (:thread_id, :sender_id, :message)'
+        );
+        $statement->execute(['thread_id' => $threadId, 'sender_id' => $userId, 'message' => $message]);
+        $database->prepare('UPDATE chat_threads SET updated_at = CURRENT_TIMESTAMP WHERE id = :thread_id')
+            ->execute(['thread_id' => $threadId]);
+        respond(201, ['data' => ['id' => (int) $database->lastInsertId()]]);
     }
 
     if ($resource === 'transactions') {
@@ -251,6 +381,7 @@ try {
                 return [
                     'id' => 'listing-' . (int) $listing['id'],
                     'listing_id' => (int) $listing['id'],
+                    'seller_id' => (int) $listing['seller_user_id'],
                     'name' => $listing['name'],
                     'category' => $listing['category'],
                     'price' => (int) $listing['price'],

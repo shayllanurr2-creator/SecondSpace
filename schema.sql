@@ -131,3 +131,32 @@ CREATE TABLE IF NOT EXISTS transactions (
     CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_transactions_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_threads (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    listing_id BIGINT UNSIGNED NOT NULL,
+    buyer_id BIGINT UNSIGNED NOT NULL,
+    seller_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_chat_threads_listing_buyer (listing_id, buyer_id),
+    KEY idx_chat_threads_buyer_updated (buyer_id, updated_at DESC),
+    KEY idx_chat_threads_seller_updated (seller_id, updated_at DESC),
+    CONSTRAINT fk_chat_threads_listing FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_threads_buyer FOREIGN KEY (buyer_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_threads_seller FOREIGN KEY (seller_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    thread_id BIGINT UNSIGNED NOT NULL,
+    sender_id BIGINT UNSIGNED NOT NULL,
+    message VARCHAR(1000) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_chat_messages_thread_created (thread_id, created_at ASC, id ASC),
+    CONSTRAINT chk_chat_messages_message CHECK (CHAR_LENGTH(TRIM(message)) BETWEEN 1 AND 1000),
+    CONSTRAINT fk_chat_messages_thread FOREIGN KEY (thread_id) REFERENCES chat_threads (id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_messages_sender FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -14,4 +14,5 @@ if ($page === false) {
 
 $csrfToken = htmlspecialchars($userCsrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $page = str_replace('__USER_CSRF_TOKEN__', $csrfToken, $page);
+$page = str_replace('__USER_ID__', (string) ((int) ($_SESSION['user']['id'] ?? 0)), $page);
 echo str_replace('__USER_AUTHENTICATED__', 'true', $page);
