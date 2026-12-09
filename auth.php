@@ -82,8 +82,6 @@ function establishUserSession(array $user): void
         'campus' => (string) ($user['campus'] ?? ''),
         'city' => (string) ($user['city'] ?? ''),
         'enrollment_year' => isset($user['enrollment_year']) ? (int) $user['enrollment_year'] : null,
-        'profile_image_data' => (string) ($user['profile_image_data'] ?? ''),
-        'profile_image_mime' => (string) ($user['profile_image_mime'] ?? ''),
     ];
     $_SESSION['user_csrf'] = bin2hex(random_bytes(32));
 }

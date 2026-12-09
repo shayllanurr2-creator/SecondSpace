@@ -406,35 +406,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .seller-rating {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 100%;
-      margin: 7px 0 0;
-      padding: 0;
-      border: 0;
-      color: #78808a;
-      background: transparent;
-      font-size: 9px;
-      text-align: left;
-    }
-    .seller-rating:hover .seller-name { color: var(--maroon); text-decoration: underline; }
-    .seller-name { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--navy-soft); text-overflow: ellipsis; white-space: nowrap; }
-    .rating-stars { flex: 0 0 auto; letter-spacing: 0; }
-    .rating-star-display { position: relative; display: inline-block; color: #d8d2ca; }
-    .rating-star-display::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      overflow: hidden;
-      width: var(--star-fill);
-      color: var(--gold);
-      content: "★";
-      white-space: nowrap;
-    }
-    .rating-score { color: var(--navy); font-weight: 700; }
-    .review-count { flex: 0 0 auto; white-space: nowrap; }
     .product-bottom {
       display: flex;
       align-items: center;
@@ -444,7 +415,6 @@
     }
     .price { color: var(--navy); font-size: 12px; font-weight: 700; }
     .old-price { margin-left: 5px; color: #9b9da0; font-size: 10px; font-weight: 400; text-decoration: line-through; }
-    .cart-seller-link { display: block; margin-top: 5px; padding: 0; border: 0; color: var(--maroon); background: transparent; font-size: 9px; text-align: left; text-decoration: underline; }
     .no-results {
       grid-column: 1 / -1;
       padding: 60px 20px;
@@ -603,30 +573,6 @@
       transition: .22s;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
-    .seller-rating-dialog {
-      width: min(420px, calc(100% - 32px));
-      padding: 27px;
-      border: 1px solid var(--line);
-      color: var(--ink);
-      background: var(--paper);
-      box-shadow: var(--shadow);
-    }
-    .seller-rating-dialog::backdrop { background: rgba(13, 23, 35, .55); }
-    .rating-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
-    .rating-dialog-head h2 { margin: 0; color: var(--navy); font-family: "Playfair Display", serif; font-size: 25px; font-weight: 500; }
-    .rating-dialog-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
-    .rating-stars-picker { display: flex; justify-content: center; gap: 8px; margin: 28px 0 10px; }
-    .rating-star {
-      padding: 0;
-      border: 0;
-      color: #c9c4bd;
-      background: transparent;
-      font-size: 34px;
-      line-height: 1;
-    }
-    .rating-star.selected, .rating-star:hover { color: var(--gold); }
-    .rating-hint { min-height: 17px; margin: 0 0 22px; color: var(--muted); font-size: 10px; text-align: center; }
-    .rating-submit { width: 100%; }
     .product-detail-dialog {
       width: min(940px, calc(100% - 32px));
       max-width: 940px;
@@ -653,62 +599,8 @@
     .product-detail-description { margin: 0; color: #656d76; font-size: 12px; line-height: 1.8; }
     .product-detail-seller { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .product-detail-seller strong { display: block; color: var(--navy); font-size: 12px; }
-    .product-detail-seller span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
-    .product-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .product-detail-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
     .product-detail-actions button { min-height: 43px; padding: 0 10px; font-size: 10px; }
-    .chat-dialog::backdrop { background: rgba(13, 23, 35, .55); }
-    .chat-dialog {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      max-width: none;
-      max-height: none;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      border: 0;
-      color: var(--ink);
-      background: var(--paper);
-      box-shadow: none;
-    }
-    .chat-dialog[open] { display: grid; }
-    .chat-layout { display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0; grid-template-columns: 265px minmax(0, 1fr); }
-    .chat-sidebar { display: flex; min-width: 0; flex-direction: column; padding: 20px 14px; border-right: 1px solid var(--line); }
-    .chat-sidebar-head, .chat-thread-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .chat-sidebar-head h2 { margin: 0; color: var(--navy); font-family: "Playfair Display", serif; font-size: 23px; font-weight: 500; }
-    .chat-demo-note { margin: 12px 0 15px; color: var(--muted); font-size: 9px; line-height: 1.6; }
-    .conversation-list { display: grid; align-content: start; gap: 5px; overflow-y: auto; }
-    .conversation-button {
-      display: grid;
-      gap: 5px;
-      padding: 12px 10px;
-      border: 0;
-      border-radius: 2px;
-      color: var(--ink);
-      background: transparent;
-      text-align: left;
-    }
-    .conversation-button:hover, .conversation-button.active { background: var(--cream); }
-    .conversation-name { color: var(--navy); font-size: 11px; font-weight: 700; }
-    .conversation-preview { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-    .chat-main { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
-    .chat-thread-head { min-height: 68px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
-    .chat-thread-head h3 { margin: 0 0 3px; color: var(--navy); font-family: "Playfair Display", serif; font-size: 17px; font-weight: 500; }
-    .chat-thread-head > div > span { color: var(--muted); font-size: 9px; }
-    .chat-messages { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; padding: 20px; border: 1px solid #000; }
-    .chat-empty { margin: auto; color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
-    .chat-message-row { display: flex; justify-content: flex-start; }
-    .chat-message-row.own { justify-content: flex-end; }
-    .chat-message { max-width: min(78%, 430px); padding: 10px 12px; border-radius: 9px 9px 9px 2px; background: var(--cream); }
-    .chat-message-row.own .chat-message { border-radius: 9px 9px 2px 9px; color: white; background: var(--navy-soft); }
-    .chat-message-author { display: block; margin-bottom: 4px; color: var(--maroon); font-size: 9px; font-weight: 700; }
-    .chat-message-row.own .chat-message-author { color: #e6c99e; }
-    .chat-message-text { margin: 0; overflow-wrap: anywhere; font-size: 11px; line-height: 1.55; white-space: pre-wrap; }
-    .chat-composer { display: flex; gap: 9px; padding: 13px 16px; border-top: 1px solid var(--line); }
-    .chat-composer input { flex: 1; min-width: 0; padding: 0 12px; border: 1px solid #000; outline-color: var(--maroon); font-size: 11px; }
-    .chat-composer .button-primary { min-height: 40px; }
     @media (max-width: 900px) {
       .header-main { padding: 0 22px; gap: 16px; }
       .search-wrap { width: 155px; }
@@ -757,18 +649,6 @@
       .product-detail-content { grid-template-columns: 1fr; gap: 14px; padding: 0 18px 22px; }
       .product-detail-image { max-height: 38vh; min-height: 210px; }
       .product-detail-copy { padding: 0; }
-      .product-detail-seller { align-items: flex-start; }
-      .product-detail-actions { grid-template-columns: 1fr; }
-      .chat-dialog { width: 100%; height: 100vh; height: 100dvh; }
-      .chat-layout { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 30%) minmax(0, 1fr); }
-      .chat-sidebar { padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .chat-sidebar-head h2 { font-size: 20px; }
-      .chat-demo-note { margin: 4px 0 8px; }
-      .conversation-list { display: flex; overflow-x: auto; overflow-y: hidden; }
-      .conversation-button { flex: 0 0 145px; }
-      .chat-thread-head { flex-wrap: wrap; padding: 9px 12px; }
-      .chat-messages { padding: 13px; }
-      .chat-composer { padding: 10px; }
       .site-footer { padding: 35px 22px 20px; }
       .footer-bottom { align-items: flex-start; flex-direction: column; gap: 12px; }
     }
@@ -819,7 +699,7 @@
     </div>
   </header>
 
-  <main data-user-profile="__USER_PROFILE_JSON__" data-user-csrf-token="__USER_CSRF_TOKEN__">
+  <main data-user-authenticated="__USER_AUTHENTICATED__" data-user-csrf-token="__USER_CSRF_TOKEN__">
     <section class="hero" aria-label="Koleksi pilihan" data-i18n-aria="featuredCollection">
       <div class="hero-image" role="img" aria-label="Koleksi gaya hidup pilihan" data-i18n-aria="lifestyleCollection"></div>
       <div class="hero-inner">
@@ -917,28 +797,6 @@
       <button class="button-primary checkout-button" id="checkout-button" type="button" data-i18n="checkout">Continue to checkout</button>
     </div>
   </aside>
-  <dialog class="seller-rating-dialog" id="seller-rating-dialog" aria-labelledby="rating-dialog-title">
-    <form id="rating-form">
-      <div class="rating-dialog-head">
-        <div>
-          <h2 id="rating-dialog-title" data-i18n="rateSellerTitle">Rate this seller</h2>
-          <p id="rating-dialog-seller"></p>
-        </div>
-        <button class="close-button" id="close-rating-dialog" type="button" aria-label="Close rating form" data-i18n-aria="closeRating">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <p class="rating-hint" id="rating-hint" data-i18n="selectRating">Choose a rating from 1 to 5 stars.</p>
-      <div class="rating-stars-picker" role="group" aria-label="Choose a star rating" data-i18n-aria="chooseRating">
-        <button class="rating-star" type="button" data-rating-value="1" aria-label="1 star" aria-pressed="false">★</button>
-        <button class="rating-star" type="button" data-rating-value="2" aria-label="2 stars" aria-pressed="false">★</button>
-        <button class="rating-star" type="button" data-rating-value="3" aria-label="3 stars" aria-pressed="false">★</button>
-        <button class="rating-star" type="button" data-rating-value="4" aria-label="4 stars" aria-pressed="false">★</button>
-        <button class="rating-star" type="button" data-rating-value="5" aria-label="5 stars" aria-pressed="false">★</button>
-      </div>
-      <button class="button-primary rating-submit" id="submit-rating" type="submit" data-i18n="submitRating">Submit rating</button>
-    </form>
-  </dialog>
   <dialog class="product-detail-dialog" id="product-detail-dialog" aria-labelledby="product-detail-title">
     <div class="product-detail-head">
       <button class="close-button" id="close-product-detail" type="button" aria-label="Close product details" data-i18n-aria="closeProductDetails">
@@ -946,33 +804,6 @@
       </button>
     </div>
     <div class="product-detail-content" id="product-detail-content"></div>
-  </dialog>
-  <dialog class="chat-dialog" id="chat-dialog" aria-labelledby="messages-title">
-    <div class="chat-layout">
-      <aside class="chat-sidebar">
-        <div class="chat-sidebar-head">
-          <h2 id="messages-title" data-i18n="messagesTitle">Messages</h2>
-          <button class="close-button" id="close-chat" type="button" aria-label="Close chat" data-i18n-aria="closeChat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </div>
-        <p class="chat-demo-note" data-i18n="chatDemoNote">Demo mode: conversations are saved in this browser and are not sent to real sellers.</p>
-        <div class="conversation-list" id="conversation-list" role="list" aria-label="Daftar percakapan" data-i18n-aria="conversationList"></div>
-      </aside>
-      <section class="chat-main">
-        <div class="chat-thread-head">
-          <div>
-            <h3 id="chat-seller-title"></h3>
-            <span data-i18n="chatSellerLabel">Seller</span>
-          </div>
-        </div>
-        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
-        <form class="chat-composer" id="chat-form">
-          <input id="chat-input" type="text" maxlength="500" placeholder="Tulis pesan..." data-i18n-placeholder="messagePlaceholder" aria-label="Tulis pesan" data-i18n-aria="messageLabel" required>
-          <button class="button-primary" type="submit" data-i18n="sendMessage">Kirim</button>
-        </form>
-      </section>
-    </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1000,7 +831,7 @@
         footerDescription: "Marketplace barang bekas antar mahasiswa. Beri barang layak pakai ruang dan pemilik baru.",
         copyright: "2026 © SecondSpace. Barang lama, ruang baru.",
         shoppingBag: "Keranjang belanja", yourBag: "Keranjangmu", closeCart: "Tutup keranjang",
-        subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): sepakati lokasi lewat chat penjual, lalu bayar saat bertemu.",
+        subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): sepakati lokasi bertemu langsung dengan penjual, lalu bayar saat serah terima.",
         checkout: "Cara transaksi COD",
         categories: {
           Clothing: "Pakaian", Books: "Buku", Electronics: "Elektronik",
@@ -1015,7 +846,7 @@
         noResults: "Belum ada produk yang cocok. Coba kata kunci atau kategori lain.",
         viewDetails: "Lihat detail", closeProductDetails: "Tutup detail barang",
         productCondition: "Kondisi", productDescription: "Deskripsi", sellerInformation: "Informasi penjual",
-        contactSeller: "Pesan", addToBagDetail: "Tambah ke keranjang",
+        addToBagDetail: "Tambah ke keranjang",
         productConditions: { LikeNew: "Seperti baru", Excellent: "Sangat baik", Good: "Baik" },
         productDescriptions: {
           1: "Kemeja linen ringan dengan potongan santai, nyaman dipakai sehari-hari dan mudah dipadukan.",
@@ -1033,35 +864,12 @@
         emptyCart: "Keranjangmu menanti sesuatu yang istimewa.<br>Yuk, temukan favoritmu.",
         addedToBag: "ditambahkan ke keranjang", addToWishlist: "Sukai dan masukkan ke keranjang",
         removeFromWishlist: "Hapus dari favorit dan keranjang", savedWishlist: "Disukai dan masuk keranjang",
-        removedWishlist: "Dihapus dari favorit dan keranjang", cartSellerChat: "Pesan: {seller}",
+        removedWishlist: "Dihapus dari favorit dan keranjang",
         decreaseQuantity: "Kurangi jumlah", increaseQuantity: "Tambah jumlah",
         remove: "Hapus", emptyBagToast: "Keranjangmu masih kosong — yuk, cari sesuatu yang istimewa.",
-        checkoutToast: "Chat penjual untuk menyepakati lokasi bertemu. Pembayaran COD dilakukan langsung saat serah terima barang.",
-        rateSellerTitle: "Beri rating penjual", seller: "Penjual", reviews: "ulasan",
-        rateSellerAria: "Beri rating untuk penjual {seller}, saat ini {rating} dari 5 berdasarkan {count} ulasan",
-        closeRating: "Tutup formulir rating", chooseRating: "Pilih rating bintang",
-        selectRating: "Pilih rating dari 1 sampai 5 bintang.", selectedRating: "{rating} dari 5 bintang dipilih.",
-        submitRating: "Kirim rating", ratingRequired: "Pilih jumlah bintang sebelum mengirim rating.",
-        ratingThanks: "Terima kasih! Ratingmu untuk {seller} sudah dikirim.",
-        ratingLoadError: "Rating tersimpan tidak dapat dimuat. Rating awal ditampilkan.",
-        ratingSaveError: "Rating gagal disimpan. Coba lagi.",
-        homeMenu: "Beranda", profileMenu: "Profil", loginMenu: "Masuk/Daftar", logoutMenu: "Keluar",
-        profileGuest: "Pengunjung", buyerRole: "Pembeli", sellerRole: "Penjual",
-        logoutUnavailable: "Sesi tidak dapat ditutup dengan aman. Muat ulang halaman dan coba lagi.",
-        profileLoadError: "Profil lokal gagal dimuat.",
-        profileSaveError: "Profil gagal disimpan. Coba lagi.",
-        chatMenu: "Pesan", messagesTitle: "Pesan",
-        chatDemoNote: "Mode demo: percakapan disimpan di browser ini dan tidak dikirim ke penjual sungguhan.",
-        conversationPreview: "Mulai percakapan",
-        conversationList: "Daftar percakapan",
-        chatSellerLabel: "Penjual",
-        messagePlaceholder: "Tulis pesan...", messageLabel: "Tulis pesan", sendMessage: "Kirim",
-        emptyConversation: "Belum ada pesan. Mulai percakapan dengan penjual ini.",
-        chatMessageLoadError: "Pesan tersimpan tidak dapat dimuat.",
-        chatMessageSaveError: "Pesan gagal disimpan. Coba lagi.",
-        chatMessageRequired: "Tulis pesan terlebih dahulu.",
-        chatMessageTooLong: "Pesan maksimal 500 karakter.",
-        closeChat: "Tutup chat"
+        checkoutToast: "Pembayaran COD dilakukan langsung saat serah terima di lokasi yang disepakati dengan penjual.",
+        homeMenu: "Beranda", loginMenu: "Masuk/Daftar", logoutMenu: "Keluar",
+        logoutUnavailable: "Sesi tidak dapat ditutup dengan aman. Muat ulang halaman dan coba lagi."
       },
       en: {
         pageTitle: "SecondSpace — Old things, new space",
@@ -1085,7 +893,7 @@
         footerDescription: "A student-to-student secondhand marketplace. Give useful goods a new space and owner.",
         copyright: "2026 © SecondSpace. Old things, new space.",
         shoppingBag: "Shopping bag", yourBag: "Your bag", closeCart: "Close shopping bag",
-        subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): agree on a meeting place in seller chat, then pay in person.",
+        subtotal: "Subtotal", shippingAtCheckout: "COD (Cash on Delivery): agree on a meeting place with the seller, then pay in person at handover.",
         checkout: "COD instructions",
         categories: {
           Clothing: "Clothing", Books: "Books", Electronics: "Electronics",
@@ -1100,7 +908,7 @@
         noResults: "No finds just yet. Try another search or category.",
         viewDetails: "View details", closeProductDetails: "Close product details",
         productCondition: "Condition", productDescription: "Description", sellerInformation: "Seller information",
-        contactSeller: "Chat", addToBagDetail: "Add to bag",
+        addToBagDetail: "Add to bag",
         productConditions: { LikeNew: "Like new", Excellent: "Excellent", Good: "Good" },
         productDescriptions: {
           1: "A lightweight linen shirt with a relaxed fit, made for everyday comfort and easy styling.",
@@ -1118,44 +926,20 @@
         emptyCart: "Your bag is waiting for something lovely.<br>Go find a favourite.",
         addedToBag: "added to your bag", addToWishlist: "Like and add to bag",
         removeFromWishlist: "Remove from likes and bag", savedWishlist: "Liked and added to your bag",
-        removedWishlist: "Removed from likes and bag", cartSellerChat: "Chat: {seller}",
+        removedWishlist: "Removed from likes and bag",
         decreaseQuantity: "Decrease quantity", increaseQuantity: "Increase quantity",
         remove: "Remove", emptyBagToast: "Your bag is empty — find something lovely first.",
-        checkoutToast: "Chat with the seller to agree on a meeting place. Pay in person when the item is handed over.",
-        rateSellerTitle: "Rate this seller", seller: "Seller", reviews: "reviews",
-        rateSellerAria: "Rate {seller}, currently {rating} out of 5 from {count} reviews",
-        closeRating: "Close rating form", chooseRating: "Choose a star rating",
-        selectRating: "Choose a rating from 1 to 5 stars.", selectedRating: "{rating} out of 5 stars selected.",
-        submitRating: "Submit rating", ratingRequired: "Choose a star rating before submitting.",
-        ratingThanks: "Thank you! Your rating for {seller} has been submitted.",
-        ratingLoadError: "Saved ratings could not be loaded. Showing the original ratings.",
-        ratingSaveError: "Your rating could not be saved. Please try again.",
-        homeMenu: "Home", profileMenu: "Profile", loginMenu: "Log in / Sign up", logoutMenu: "Log out",
-        profileGuest: "Guest", buyerRole: "Buyer", sellerRole: "Seller",
-        logoutUnavailable: "Your session could not be closed securely. Reload the page and try again.",
-        profileLoadError: "Could not load the local profile.",
-        profileSaveError: "Could not save your profile. Please try again.",
-        chatMenu: "Chat", messagesTitle: "Messages",
-        chatDemoNote: "Demo mode: conversations are saved in this browser and are not sent to real sellers.",
-        conversationPreview: "Start a conversation",
-        conversationList: "Conversation list",
-        chatSellerLabel: "Seller",
-        messagePlaceholder: "Write a message...", messageLabel: "Write a message", sendMessage: "Send",
-        emptyConversation: "No messages yet. Start a conversation with this seller.",
-        chatMessageLoadError: "Could not load saved messages.",
-        chatMessageSaveError: "Could not save your message. Please try again.",
-        chatMessageRequired: "Write a message first.",
-        chatMessageTooLong: "Messages must be 500 characters or fewer.",
-        closeChat: "Close chat"
+        checkoutToast: "Pay in person at handover at the meeting place agreed with the seller.",
+        homeMenu: "Home", loginMenu: "Log in / Sign up", logoutMenu: "Log out",
+        logoutUnavailable: "Your session could not be closed securely. Reload the page and try again."
       }
     };
     const sellers = {
-      nara: { name: "Nara Studio", rating: 4.9, reviewCount: 128 },
-      rupa: { name: "Rupa Rupa", rating: 4.8, reviewCount: 86 },
-      aruna: { name: "Aruna Atelier", rating: 4.9, reviewCount: 74 },
-      sora: { name: "Sora Goods", rating: 4.7, reviewCount: 62 }
+      nara: { name: "Nara Studio" },
+      rupa: { name: "Rupa Rupa" },
+      aruna: { name: "Aruna Atelier" },
+      sora: { name: "Sora Goods" }
     };
-    const sellerRatingsStorageKey = "secondspace-seller-ratings";
     const products = [
       { id: 1, title: "Linen Sunday Shirt", category: "Clothing", sellerId: "nara", price: 489000, oldPrice: 620000, condition: "LikeNew", label: "Bestseller", image: "photo-1598554747436-c9293d6a588f" },
       { id: 2, title: "Sculpted Ceramic Vase", category: "Dorm supplies", sellerId: "rupa", price: 375000, condition: "Excellent", label: "Handmade", image: "photo-1578500494198-246f612d3b3d" },
@@ -1171,9 +955,9 @@
     ];
     const state = {
       category: "All", search: "", cart: {}, favourites: new Set(), language: "id",
-      selectedSeller: null, selectedRating: 0, selectedProduct: null, activeChatSeller: "nara",
-      profile: { name: "", email: "", role: "buyer", campus: "", studyProgram: "", entryYear: "", campusCity: "", bio: "", isAuthenticated: false }, chatMessages: {}
+      selectedProduct: null
     };
+    const isAuthenticated = document.querySelector("main").dataset.userAuthenticated === "true";
     const t = key => translations[state.language][key];
     const localizedProductTitle = product => translations[state.language].productTitles[product.id];
     const localizedCategory = category => translations[state.language].categories[category] || category;
@@ -1188,120 +972,6 @@
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
-    }
-
-    function loadSavedSellerRatings() {
-      try {
-        const stored = localStorage.getItem(sellerRatingsStorageKey);
-        if (!stored) return;
-        const savedRatings = JSON.parse(stored);
-        if (!savedRatings || typeof savedRatings !== "object" || Array.isArray(savedRatings)) {
-          throw new Error("Saved seller ratings have an invalid format.");
-        }
-        Object.keys(savedRatings).forEach(sellerId => {
-          const rating = savedRatings[sellerId];
-          if (!Object.prototype.hasOwnProperty.call(sellers, sellerId) ||
-              !rating || !Number.isFinite(rating.rating) || rating.rating <= 0 || rating.rating > 5 ||
-              !Number.isInteger(rating.reviewCount) || rating.reviewCount < sellers[sellerId].reviewCount) {
-            throw new Error("Saved seller rating data is invalid.");
-          }
-        });
-        Object.keys(savedRatings).forEach(sellerId => Object.assign(sellers[sellerId], savedRatings[sellerId]));
-      } catch (error) {
-        console.error("Could not load saved seller ratings.", error);
-        showToast(t("ratingLoadError"));
-      }
-    }
-
-    function saveSellerRating(sellerId, submittedRating) {
-      const seller = sellers[sellerId];
-      const nextReviewCount = seller.reviewCount + 1;
-      const nextRating = Number(((seller.rating * seller.reviewCount + submittedRating) / nextReviewCount).toFixed(1));
-      const savedRatings = Object.fromEntries(Object.entries(sellers).map(([id, value]) => [
-        id,
-        { rating: id === sellerId ? nextRating : value.rating, reviewCount: id === sellerId ? nextReviewCount : value.reviewCount }
-      ]));
-      try {
-        localStorage.setItem(sellerRatingsStorageKey, JSON.stringify(savedRatings));
-      } catch (error) {
-        console.error("Could not save seller rating.", error);
-        showToast(t("ratingSaveError"));
-        return false;
-      }
-      seller.rating = nextRating;
-      seller.reviewCount = nextReviewCount;
-      return true;
-    }
-
-    function loadProfile() {
-      try {
-        const serverProfileData = document.querySelector("main").dataset.userProfile;
-        if (serverProfileData.startsWith("{")) {
-          const profile = JSON.parse(serverProfileData);
-          if (!profile || typeof profile.name !== "string" || typeof profile.email !== "string" ||
-              (profile.role !== "buyer" && profile.role !== "seller") ||
-              typeof profile.campus !== "string" || typeof profile.studyProgram !== "string" ||
-              typeof profile.entryYear !== "string" || typeof profile.campusCity !== "string" ||
-              typeof profile.bio !== "string" || profile.isAuthenticated !== true) {
-            throw new Error("Server profile data is invalid.");
-          }
-          if (profile.entryYear && (!/^\d{4}$/.test(profile.entryYear) ||
-              Number(profile.entryYear) < 1980 || Number(profile.entryYear) > new Date().getFullYear())) {
-            throw new Error("Server profile entry year is invalid.");
-          }
-          state.profile = {
-            name: profile.name.trim().slice(0, 60) || t("profileGuest"),
-            email: profile.email.slice(0, 120),
-            role: profile.role,
-            campus: profile.campus.slice(0, 100),
-            studyProgram: profile.studyProgram.slice(0, 100),
-            entryYear: profile.entryYear,
-            campusCity: profile.campusCity.slice(0, 80),
-            bio: profile.bio.slice(0, 240),
-            isAuthenticated: true
-          };
-          return;
-        }
-
-        const stored = localStorage.getItem("secondspace-profile");
-        if (!stored) return;
-        const profile = JSON.parse(stored);
-        if (!profile || typeof profile.name !== "string" || typeof profile.email !== "string" ||
-            (profile.role !== "buyer" && profile.role !== "seller") ||
-            (profile.isAuthenticated !== undefined && typeof profile.isAuthenticated !== "boolean") ||
-            ["campus", "studyProgram", "entryYear", "campusCity", "bio"].some(key => profile[key] !== undefined && typeof profile[key] !== "string")) {
-          throw new Error("Saved profile data is invalid.");
-        }
-        const entryYear = typeof profile.entryYear === "string" ? profile.entryYear : "";
-        if (entryYear && (!/^\d{4}$/.test(entryYear) || Number(entryYear) < 1980 || Number(entryYear) > new Date().getFullYear())) {
-          throw new Error("Saved profile entry year is invalid.");
-        }
-        state.profile = {
-          name: profile.name.trim().slice(0, 60) || t("profileGuest"),
-          email: profile.email.slice(0, 120),
-          role: profile.role,
-          campus: (profile.campus || "").slice(0, 100),
-          studyProgram: (profile.studyProgram || "").slice(0, 100),
-          entryYear,
-          campusCity: (profile.campusCity || "").slice(0, 80),
-          bio: (profile.bio || "").slice(0, 240),
-          isAuthenticated: false
-        };
-      } catch (error) {
-        console.error("Could not load local profile.", error);
-        showToast(t("profileLoadError"));
-      }
-    }
-
-    function saveProfile(profile) {
-      try {
-        localStorage.setItem("secondspace-profile", JSON.stringify(profile));
-      } catch (error) {
-        console.error("Could not save local profile.", error);
-        showToast(t("profileSaveError"));
-        return false;
-      }
-      return true;
     }
 
     function logOut() {
@@ -1325,40 +995,6 @@
       form.submit();
     }
 
-    function loadChatMessages() {
-      try {
-        const stored = localStorage.getItem("secondspace-chat-messages");
-        if (!stored) return;
-        const conversations = JSON.parse(stored);
-        if (!conversations || typeof conversations !== "object" || Array.isArray(conversations)) {
-          throw new Error("Saved conversations have an invalid format.");
-        }
-        Object.entries(conversations).forEach(([sellerId, messages]) => {
-          if (!Object.prototype.hasOwnProperty.call(sellers, sellerId) || !Array.isArray(messages) ||
-              messages.some(message => !message || (message.role !== "buyer" && message.role !== "seller") ||
-                typeof message.text !== "string" || message.text.length > 500 ||
-                typeof message.createdAt !== "string" || Number.isNaN(Date.parse(message.createdAt)))) {
-            throw new Error("Saved conversation data is invalid.");
-          }
-        });
-        state.chatMessages = conversations;
-      } catch (error) {
-        console.error("Could not load saved chat messages.", error);
-        showToast(t("chatMessageLoadError"));
-      }
-    }
-
-    function saveChatMessages(conversations) {
-      try {
-        localStorage.setItem("secondspace-chat-messages", JSON.stringify(conversations));
-      } catch (error) {
-        console.error("Could not save chat messages.", error);
-        showToast(t("chatMessageSaveError"));
-        return false;
-      }
-      return true;
-    }
-
     function applyLanguage() {
       const language = translations[state.language];
       const mobileNav = document.getElementById("mobile-nav");
@@ -1377,16 +1013,7 @@
       document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
         element.placeholder = language[element.dataset.i18nPlaceholder];
       });
-      document.querySelectorAll(".rating-star").forEach(button => {
-        const rating = Number(button.dataset.ratingValue);
-        const unit = state.language === "id" ? "bintang" : rating === 1 ? "star" : "stars";
-        button.setAttribute("aria-label", `${rating} ${unit}`);
-      });
       document.getElementById("language-select").value = state.language;
-      if (state.selectedSeller) {
-        document.getElementById("rating-dialog-seller").textContent = `${t("seller")}: ${sellers[state.selectedSeller].name}`;
-        updateRatingSelection();
-      }
       renderProducts();
       if (state.selectedProduct) renderProductDetail();
       updateCart();
@@ -1400,119 +1027,6 @@
         const matchesSearch = !query || searchText.includes(query);
         return matchesCategory && matchesSearch;
       });
-    }
-
-    function renderSellerRating(sellerId) {
-      const seller = sellers[sellerId];
-      const stars = Array.from({ length: 5 }, (_, index) => {
-        const fill = Math.max(0, Math.min(1, seller.rating - index)) * 100;
-        return `<span class="rating-star-display" style="--star-fill:${fill}%">★</span>`;
-      }).join("");
-      const ratingLabel = t("rateSellerAria")
-        .replace("{seller}", seller.name)
-        .replace("{rating}", seller.rating.toFixed(1))
-        .replace("{count}", String(seller.reviewCount));
-      const reviewCount = new Intl.NumberFormat(state.language === "id" ? "id-ID" : "en-US").format(seller.reviewCount);
-      return `<button class="seller-rating" type="button" data-rate-seller="${sellerId}" aria-label="${ratingLabel}">
-        <span class="seller-name">${t("seller")}: ${seller.name}</span>
-        <span class="rating-stars" aria-hidden="true">${stars}</span>
-        <span class="rating-score">${seller.rating.toFixed(1)}</span>
-        <span class="review-count">(${reviewCount} ${t("reviews")})</span>
-      </button>`;
-    }
-
-    function updateRatingSelection() {
-      document.querySelectorAll(".rating-star").forEach(button => {
-        const selected = Number(button.dataset.ratingValue) === state.selectedRating;
-        button.classList.toggle("selected", Number(button.dataset.ratingValue) <= state.selectedRating);
-        button.setAttribute("aria-pressed", String(selected));
-      });
-      document.getElementById("rating-hint").textContent = state.selectedRating
-        ? t("selectedRating").replace("{rating}", String(state.selectedRating))
-        : t("selectRating");
-    }
-
-    function openRatingDialog(sellerId) {
-      state.selectedSeller = sellerId;
-      state.selectedRating = 0;
-      const seller = sellers[sellerId];
-      document.getElementById("rating-dialog-seller").textContent = `${t("seller")}: ${seller.name}`;
-      updateRatingSelection();
-      document.getElementById("seller-rating-dialog").showModal();
-      document.querySelector(".rating-star").focus();
-    }
-
-    function renderConversationList() {
-      const list = document.getElementById("conversation-list");
-      list.replaceChildren();
-      Object.entries(sellers).forEach(([sellerId, seller]) => {
-        const messages = state.chatMessages[sellerId] || [];
-        const lastMessage = messages[messages.length - 1];
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = `conversation-button${sellerId === state.activeChatSeller ? " active" : ""}`;
-        button.dataset.chatSeller = sellerId;
-        button.setAttribute("aria-pressed", String(sellerId === state.activeChatSeller));
-        const name = document.createElement("span");
-        name.className = "conversation-name";
-        name.textContent = seller.name;
-        const preview = document.createElement("span");
-        preview.className = "conversation-preview";
-        preview.textContent = lastMessage ? lastMessage.text : t("conversationPreview");
-        button.append(name, preview);
-        list.appendChild(button);
-      });
-    }
-
-    function renderChatMessages() {
-      const seller = sellers[state.activeChatSeller];
-      const messageList = document.getElementById("chat-messages");
-      const messages = state.chatMessages[state.activeChatSeller] || [];
-      messageList.replaceChildren();
-      if (!messages.length) {
-        const empty = document.createElement("p");
-        empty.className = "chat-empty";
-        empty.textContent = t("emptyConversation");
-        messageList.appendChild(empty);
-        return;
-      }
-      messages.forEach(message => {
-        const row = document.createElement("div");
-        row.className = `chat-message-row${message.role === state.profile.role ? " own" : ""}`;
-        const bubble = document.createElement("div");
-        bubble.className = "chat-message";
-        const author = document.createElement("span");
-        author.className = "chat-message-author";
-        author.textContent = message.role === "seller"
-          ? seller.name
-          : state.profile.role === "buyer" ? (state.profile.name || t("profileGuest")) : t("buyerRole");
-        const text = document.createElement("p");
-        text.className = "chat-message-text";
-        text.textContent = message.text;
-        bubble.append(author, text);
-        row.appendChild(bubble);
-        messageList.appendChild(row);
-      });
-      messageList.scrollTop = messageList.scrollHeight;
-    }
-
-    function renderChat() {
-      document.getElementById("chat-seller-title").textContent = sellers[state.activeChatSeller].name;
-      renderConversationList();
-      renderChatMessages();
-    }
-
-    function openChatDialog(sellerId) {
-      if (!state.profile.isAuthenticated) {
-        window.location.assign("login.php");
-        return;
-      }
-      if (sellerId && Object.prototype.hasOwnProperty.call(sellers, sellerId)) {
-        state.activeChatSeller = sellerId;
-      }
-      renderChat();
-      document.getElementById("chat-dialog").showModal();
-      document.getElementById("chat-input").focus();
     }
 
     function renderProducts() {
@@ -1532,7 +1046,6 @@
           <div class="product-info">
             <p class="product-category">${localizedCategory(product.category)}</p>
             <h3 class="product-title">${localizedProductTitle(product)}</h3>
-            ${renderSellerRating(product.sellerId)}
             <div class="product-bottom">
               <div class="price">${rupiah(product.price)}${product.oldPrice ? `<span class="old-price">${rupiah(product.oldPrice)}</span>` : ""}</div>
             </div>
@@ -1545,7 +1058,6 @@
       if (!product) return;
       const seller = sellers[product.sellerId];
       const description = translations[state.language].productDescriptions[product.id];
-      const reviewCount = new Intl.NumberFormat(state.language === "id" ? "id-ID" : "en-US").format(seller.reviewCount);
       document.getElementById("product-detail-content").innerHTML = `
         <img class="product-detail-image" src="https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=1000&q=85" alt="${localizedProductTitle(product)}">
         <div class="product-detail-copy">
@@ -1557,11 +1069,9 @@
          <p class="product-detail-description">${description}</p>
          <h3>${t("sellerInformation")}</h3>
          <div class="product-detail-seller">
-           <div><strong>${seller.name}</strong><span>★ ${seller.rating.toFixed(1)} · ${reviewCount} ${t("reviews")}</span></div>
-           <button class="button-primary" type="button" data-detail-rate="${product.sellerId}" aria-label="${t("rateSellerAria").replace("{seller}", seller.name).replace("{rating}", seller.rating.toFixed(1)).replace("{count}", String(seller.reviewCount))}">${t("rateSellerTitle")}</button>
+           <strong>${seller.name}</strong>
          </div>
          <div class="product-detail-actions">
-           <button class="button-primary" type="button" data-detail-chat="${product.sellerId}">${t("contactSeller")}</button>
            <button class="button-primary" type="button" data-detail-add="${product.id}">${t("addToBagDetail")}</button>
          </div>
         </div>`;
@@ -1591,7 +1101,6 @@
           <img src="https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=180&q=75" alt="">
           <div>
             <h3>${localizedProductTitle(product)}</h3><p>${rupiah(product.price)}</p>
-            <button class="cart-seller-link" type="button" data-chat-seller="${product.sellerId}">${t("cartSellerChat").replace("{seller}", sellers[product.sellerId].name)}</button>
             <div class="quantity-control">
               <button type="button" data-quantity="${product.id}" data-change="-1" aria-label="${t("decreaseQuantity")}">−</button>
               <span>${state.cart[product.id]}</span>
@@ -1643,7 +1152,6 @@
     });
     grid.addEventListener("click", event => {
       const favouriteButton = event.target.closest("[data-favourite]");
-      const ratingButton = event.target.closest("[data-rate-seller]");
       const detailButton = event.target.closest("[data-product-detail]");
       if (favouriteButton) {
         const id = Number(favouriteButton.dataset.favourite);
@@ -1658,13 +1166,11 @@
         renderProducts();
         showToast(state.favourites.has(id) ? t("savedWishlist") : t("removedWishlist"));
       }
-      if (ratingButton) openRatingDialog(ratingButton.dataset.rateSeller);
       if (detailButton) openProductDetail(Number(detailButton.dataset.productDetail));
     });
     document.getElementById("cart-items").addEventListener("click", event => {
       const quantityButton = event.target.closest("[data-quantity]");
       const removeButton = event.target.closest("[data-remove]");
-      const sellerChatButton = event.target.closest("[data-chat-seller]");
       if (quantityButton) {
         const id = Number(quantityButton.dataset.quantity);
         state.cart[id] += Number(quantityButton.dataset.change);
@@ -1682,11 +1188,6 @@
         updateCart();
         renderProducts();
       }
-      if (sellerChatButton) {
-        const sellerId = sellerChatButton.dataset.chatSeller;
-        closeCart();
-        openChatDialog(sellerId);
-      }
     });
     document.getElementById("cart-button").addEventListener("click", openCart);
     document.getElementById("close-cart").addEventListener("click", closeCart);
@@ -1694,9 +1195,6 @@
     document.getElementById("language-select").addEventListener("change", event => {
       state.language = event.target.value;
       applyLanguage();
-    });
-    document.getElementById("close-rating-dialog").addEventListener("click", () => {
-      document.getElementById("seller-rating-dialog").close();
     });
     document.getElementById("close-product-detail").addEventListener("click", () => {
       document.getElementById("product-detail-dialog").close();
@@ -1706,8 +1204,6 @@
     });
     document.getElementById("product-detail-content").addEventListener("click", event => {
       const addButton = event.target.closest("[data-detail-add]");
-      const chatButton = event.target.closest("[data-detail-chat]");
-      const ratingButton = event.target.closest("[data-detail-rate]");
       if (addButton) {
         const product = products.find(item => item.id === Number(addButton.dataset.detailAdd));
         if (!product) return;
@@ -1718,77 +1214,6 @@
         document.getElementById("product-detail-dialog").close();
         showToast(`${localizedProductTitle(product)} ${t("addedToBag")}`);
       }
-      if (chatButton) {
-        const sellerId = chatButton.dataset.detailChat;
-        document.getElementById("product-detail-dialog").close();
-        openChatDialog(sellerId);
-      }
-      if (ratingButton) {
-        const sellerId = ratingButton.dataset.detailRate;
-        document.getElementById("product-detail-dialog").close();
-        openRatingDialog(sellerId);
-      }
-    });
-    document.querySelector(".rating-stars-picker").addEventListener("click", event => {
-      const button = event.target.closest("[data-rating-value]");
-      if (!button) return;
-      state.selectedRating = Number(button.dataset.ratingValue);
-      updateRatingSelection();
-    });
-    document.getElementById("rating-form").addEventListener("submit", event => {
-      event.preventDefault();
-      if (!state.selectedRating || !state.selectedSeller) {
-        showToast(t("ratingRequired"));
-        return;
-      }
-      const sellerId = state.selectedSeller;
-      const seller = sellers[sellerId];
-      const submittedRating = state.selectedRating;
-      if (!saveSellerRating(sellerId, submittedRating)) return;
-      document.getElementById("seller-rating-dialog").close();
-      state.selectedSeller = null;
-      state.selectedRating = 0;
-      renderProducts();
-      showToast(t("ratingThanks").replace("{seller}", seller.name));
-    });
-    document.getElementById("seller-rating-dialog").addEventListener("click", event => {
-      if (event.target === event.currentTarget) event.currentTarget.close();
-    });
-    document.getElementById("close-chat").addEventListener("click", () => {
-      document.getElementById("chat-dialog").close();
-    });
-    document.getElementById("chat-dialog").addEventListener("click", event => {
-      if (event.target === event.currentTarget) event.currentTarget.close();
-    });
-    document.getElementById("conversation-list").addEventListener("click", event => {
-      const button = event.target.closest("[data-chat-seller]");
-      if (!button) return;
-      state.activeChatSeller = button.dataset.chatSeller;
-      renderChat();
-    });
-    document.getElementById("chat-form").addEventListener("submit", event => {
-      event.preventDefault();
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      if (!text) {
-        showToast(t("chatMessageRequired"));
-        input.focus();
-        return;
-      }
-      if (text.length > 500) {
-        showToast(t("chatMessageTooLong"));
-        return;
-      }
-      const conversations = { ...state.chatMessages };
-      conversations[state.activeChatSeller] = [
-        ...(conversations[state.activeChatSeller] || []),
-        { role: state.profile.role, text, createdAt: new Date().toISOString() }
-      ];
-      if (!saveChatMessages(conversations)) return;
-      state.chatMessages = conversations;
-      input.value = "";
-      renderChat();
-      input.focus();
     });
     document.addEventListener("keydown", event => { if (event.key === "Escape" && document.getElementById("cart-drawer").classList.contains("open")) closeCart(); });
     document.getElementById("checkout-button").addEventListener("click", () => {
@@ -1833,18 +1258,13 @@
         });
         nav.appendChild(button);
       };
-      if (state.profile.isAuthenticated) appendMenuButton(t("chatMenu"), () => openChatDialog());
-      if (state.profile.isAuthenticated) {
-        appendMenuButton(t("profileMenu"), () => window.location.assign("profile.php"));
+      if (isAuthenticated) {
         appendMenuButton(t("logoutMenu"), logOut);
       } else {
         appendMenuButton(t("loginMenu"), () => window.location.assign("login.php"), "mobile-nav-login");
       }
       document.querySelector(".site-header").appendChild(nav);
     });
-    loadProfile();
-    loadChatMessages();
-    loadSavedSellerRatings();
     applyLanguage();
   </script>
 </body></html>

@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $email = strtolower(trim($email));
             $statement = getDatabase()->prepare(
-                'SELECT id, name, email, password_hash, campus, city, enrollment_year, profile_image_data, profile_image_mime
+                'SELECT id, name, email, password_hash, campus, city, enrollment_year
                  FROM users WHERE email = :email LIMIT 1'
             );
             $statement->execute(['email' => $email]);
@@ -56,7 +56,7 @@ $csrfToken = userCsrfToken();
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="theme.js?v=7"></script>
+  <script src="theme.js?v=8"></script>
   <link rel="stylesheet" href="auth.css?v=20">
 </head>
 <body>

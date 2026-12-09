@@ -313,7 +313,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $isAuthenticated = !empty($_SESSION['admin_authenticated']);
 $adminPage = $_GET['page'] ?? 'overview';
-if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'password_resets', 'transactions', 'activities', 'reports'], true)) {
+if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'password_resets', 'transactions', 'activities'], true)) {
     $adminPage = 'overview';
 }
 $csrfToken = getCsrfToken();
@@ -338,7 +338,6 @@ $passwordResetRows = [];
 $transactionRows = [];
 $categoryRows = [];
 $activityRows = [];
-$reportRows = [];
 $stats = [
     'total_products' => 0,
     'total_categories' => 0,
@@ -347,7 +346,6 @@ $stats = [
     'total_reviews' => 0,
     'total_users' => 0,
     'total_transactions' => 0,
-    'total_security_reports' => 0,
 ];
 
 if ($isAuthenticated) {
@@ -388,14 +386,9 @@ if ($isAuthenticated) {
         $stats['total_locations'] = count(array_unique($locations));
         $stats['total_users'] = (int) $database->query('SELECT COUNT(*) FROM users')->fetchColumn();
         $stats['total_transactions'] = (int) $database->query('SELECT COUNT(*) FROM transactions')->fetchColumn();
-        $stats['total_security_reports'] = (int) $database->query('SELECT COUNT(*) FROM user_reports')->fetchColumn();
         $reviewStats = $database->query(
             "SELECT COALESCE(AVG(rating), 0) AS average_rating, COUNT(*) AS total_reviews
-             FROM (
-                 SELECT rating FROM product_reviews
-                 UNION ALL
-                 SELECT rating FROM seller_reviews
-             ) AS review_stats"
+             FROM product_reviews"
         )->fetch();
         $stats['average_rating'] = (float) $reviewStats['average_rating'];
         $stats['total_reviews'] = (int) $reviewStats['total_reviews'];
@@ -454,21 +447,11 @@ if ($isAuthenticated) {
         )->fetchAll();
     } elseif ($adminPage === 'reviews') {
         $reviewRows = $database->query(
-            "SELECT review_type, item_name, reviewer_name, rating, created_at
-             FROM (
-                 SELECT 'Barang' AS review_type, p.name AS item_name, p.seller AS reviewer_name,
-                        r.rating, r.created_at, r.id AS review_id
-                 FROM product_reviews r
-                 INNER JOIN products p ON p.id = r.product_id
-                 UNION ALL
-                 SELECT 'Penjual' AS review_type, l.name AS item_name, reviewer.name AS reviewer_name,
-                        r.rating, r.created_at, r.id AS review_id
-                 FROM seller_reviews r
-                 INNER JOIN conversations c ON c.id = r.conversation_id
-                 INNER JOIN marketplace_listings l ON l.id = c.listing_id
-                 INNER JOIN users reviewer ON reviewer.id = r.reviewer_id
-             ) AS review_items
-             ORDER BY created_at DESC, review_id DESC"
+            "SELECT 'Barang' AS review_type, p.name AS item_name, p.seller AS reviewer_name,
+                    r.rating, r.created_at, r.id AS review_id
+             FROM product_reviews r
+             INNER JOIN products p ON p.id = r.product_id
+             ORDER BY r.created_at DESC, r.id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'users') {
         $userRows = $database->query(
@@ -512,17 +495,6 @@ if ($isAuthenticated) {
          ) AS activity_items
          ORDER BY created_at DESC, activity_id DESC"
         )->fetchAll();
-    } elseif ($adminPage === 'reports') {
-        $reportRows = $database->query(
-            'SELECT r.id, r.reason, r.details, r.created_at, r.message_id,
-                reporter.name AS reporter_name, reported.name AS reported_name,
-                m.image_data
-             FROM user_reports r
-             INNER JOIN users reporter ON reporter.id = r.reporter_id
-             INNER JOIN users reported ON reported.id = r.reported_user_id
-             LEFT JOIN conversation_messages m ON m.id = r.message_id
-             ORDER BY r.created_at DESC, r.id DESC'
-        )->fetchAll();
     }
 }
 
@@ -537,7 +509,6 @@ $adminPageTitles = [
     'password_resets' => 'Permintaan reset password',
     'transactions' => 'Transaksi dilaporkan',
     'activities' => 'Aktivitas',
-    'reports' => 'Laporan keamanan',
 ];
 $pageTitle = $isAuthenticated
     ? $adminPageTitles[$adminPage] . ' — Dashboard Admin — SecondSpace'
@@ -575,11 +546,11 @@ $pageTitle = $isAuthenticated
     .login-submit:hover{background:#263958}
     .logout-button,.date-pill{background:#81233d;color:#fff;border-color:#81233d!important}
     .logout-button:hover{background:#671a30}
-    #products,#products *,#activities,#activities *,#reports,#reports *{border:0!important}
+    #products,#products *,#activities,#activities *{border:0!important}
     #products .search-box{width:min(460px,100%)}
     #products .search-box{border:1px solid #cbd0da!important}
-    #products th,#products td,#activities th,#activities td,#reports th,#reports td{border:1px solid #d7d9e0!important}
-    #products th,#activities th,#reports th{background:#81233d;color:#fff;border-color:#a54a61!important}
+    #products th,#products td,#activities th,#activities td{border:1px solid #d7d9e0!important}
+    #products th,#activities th{background:#81233d;color:#fff;border-color:#a54a61!important}
     .icon,.side-link svg,.stat-icon svg{stroke-width:2.2}
   </style>
   <style>
@@ -678,10 +649,6 @@ $pageTitle = $isAuthenticated
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/><path d="M3 4v5h5"/></svg>
         <span>Aktivitas</span>
       </a>
-      <a class="side-link <?= $adminPage === 'reports' ? 'active' : '' ?>" href="admin.php?page=reports" title="Laporan keamanan" <?= $adminPage === 'reports' ? 'aria-current="page"' : '' ?>>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 20h18L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
-        <span>Laporan keamanan</span>
-      </a>
       <div class="sidebar-bottom">
         <p class="side-caption">NAVIGASI</p>
         <a class="store-link" href="index.php">
@@ -715,7 +682,7 @@ $pageTitle = $isAuthenticated
       <?php if ($adminPage === 'overview'): ?>
       <section id="overview">
         <div class="page-heading">
-          <div><div class="eyebrow">OVERVIEW MARKETPLACE</div><h1>Selamat datang, Admin.</h1><p>Ringkasan barang, transaksi, pengguna, ulasan, dan laporan marketplace.</p></div>
+          <div><div class="eyebrow">OVERVIEW MARKETPLACE</div><h1>Selamat datang, Admin.</h1><p>Ringkasan barang, transaksi, pengguna, dan ulasan barang.</p></div>
           <div class="date-pill"><?= escapeHtml(date('d M Y')) ?></div>
         </div>
         <div class="stats-grid">
@@ -733,7 +700,7 @@ $pageTitle = $isAuthenticated
           </a>
           <a class="stat-card stat-card-link" href="admin.php?page=reviews" aria-label="Lihat <?= $stats['total_reviews'] ?> ulasan">
             <div class="stat-head"><span>Total ulasan</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span></div>
-            <div class="stat-value"><?= number_format($stats['total_reviews'], 0, ',', '.') ?></div><div class="stat-foot">Ulasan barang dan rating penjual</div>
+            <div class="stat-value"><?= number_format($stats['total_reviews'], 0, ',', '.') ?></div><div class="stat-foot">Ulasan barang</div>
           </a>
           <a class="stat-card stat-card-link" href="admin.php?page=users" aria-label="Lihat <?= $stats['total_users'] ?> pengguna terdaftar">
             <div class="stat-head"><span>Pengguna terdaftar</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m3-3h-6"/></svg></span></div>
@@ -742,10 +709,6 @@ $pageTitle = $isAuthenticated
           <a class="stat-card stat-card-link" href="admin.php?page=transactions" aria-label="Lihat <?= $stats['total_transactions'] ?> transaksi">
             <div class="stat-head"><span>Transaksi dilaporkan</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/></svg></span></div>
             <div class="stat-value"><?= number_format($stats['total_transactions'], 0, ',', '.') ?></div><div class="stat-foot">Laporan transaksi dari pengguna</div>
-          </a>
-          <a class="stat-card stat-card-link" href="admin.php?page=reports" aria-label="Lihat <?= $stats['total_security_reports'] ?> laporan keamanan">
-            <div class="stat-head"><span>Laporan keamanan</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="M12 8v4m0 3h.01"/></svg></span></div>
-            <div class="stat-value"><?= number_format($stats['total_security_reports'], 0, ',', '.') ?></div><div class="stat-foot">Laporan keamanan dari pengguna</div>
           </a>
           <a class="stat-card stat-card-link" href="admin.php?page=approvals" aria-label="Lihat <?= $pendingListingCount ?> barang yang menunggu persetujuan">
             <div class="stat-head"><span>Menunggu persetujuan</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
@@ -797,9 +760,9 @@ $pageTitle = $isAuthenticated
         </div>
       </section>
       <?php elseif ($adminPage === 'reviews'): ?>
-      <div class="page-heading"><div><div class="eyebrow">ULASAN MARKETPLACE</div><h1>Ulasan</h1><p>Ulasan barang dan rating penjual dari transaksi selesai.</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">ULASAN MARKETPLACE</div><h1>Ulasan barang</h1><p>Ulasan yang ditinggalkan pada katalog barang.</p></div></div>
       <section class="panel table-panel" aria-label="Daftar ulasan">
-        <div class="panel-heading"><div><h2 class="table-title">Semua ulasan</h2><p>Ulasan barang dan rating penjual</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title">Semua ulasan barang</h2><p>Ulasan pada katalog barang</p></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Jenis</th><th>Barang</th><th>Penjual / pemberi rating</th><th>Rating</th><th>Waktu</th></tr></thead>
@@ -813,7 +776,7 @@ $pageTitle = $isAuthenticated
               </tr>
             <?php endforeach; ?></tbody>
           </table>
-          <?php if ($reviewRows === []): ?><div class="empty-table"><strong>Belum ada ulasan.</strong>Ulasan barang dan rating penjual akan muncul di sini.</div><?php endif; ?>
+          <?php if ($reviewRows === []): ?><div class="empty-table"><strong>Belum ada ulasan.</strong>Ulasan barang akan muncul di sini.</div><?php endif; ?>
         </div>
       </section>
       <?php elseif ($adminPage === 'users'): ?>
@@ -882,7 +845,7 @@ $pageTitle = $isAuthenticated
         </div>
       </section>
       <?php elseif ($adminPage === 'transactions'): ?>
-      <div class="page-heading"><div><div class="eyebrow">RIWAYAT TRANSAKSI</div><h1>Transaksi dilaporkan</h1><p>Transaksi yang sudah dicatat dari chat barang.</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">RIWAYAT TRANSAKSI</div><h1>Transaksi dilaporkan</h1><p>Transaksi yang dicatat pengguna.</p></div></div>
       <section class="panel table-panel" aria-label="Transaksi dilaporkan">
         <div class="panel-heading"><div><h2 class="table-title">Daftar transaksi</h2><p>Semua transaksi yang tercatat</p></div></div>
         <div class="table-wrap">
@@ -966,38 +929,6 @@ $pageTitle = $isAuthenticated
             </tbody>
           </table>
           <?php if ($approvalRows === []): ?><div class="empty-table"><strong>Tidak ada barang yang menunggu.</strong>Barang baru dari pengguna akan muncul di sini.</div><?php endif; ?>
-        </div>
-      </section>
-      <?php elseif ($adminPage === 'reports'): ?>
-      <div class="page-heading"><div><div class="eyebrow">KEAMANAN KOMUNITAS</div><h1>Laporan keamanan</h1><p>Tinjau laporan akun dan foto dari percakapan pengguna.</p></div></div>
-      <section class="panel table-panel" id="reports" aria-labelledby="reports-title" style="margin-bottom:20px">
-        <div class="panel-heading"><div><h2 class="table-title" id="reports-title">Laporan keamanan</h2><p>Laporan akun dan foto dari percakapan</p></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Jenis</th><th>Pelapor</th><th>Akun dilaporkan</th><th>Alasan &amp; keterangan</th><th>Bukti foto</th><th>Waktu</th></tr></thead>
-            <tbody>
-              <?php foreach ($reportRows as $report): ?>
-                <?php
-                  $reportReasons = [
-                      'inappropriate_image' => 'Foto tidak pantas',
-                      'harassment' => 'Pelecehan atau pesan tidak pantas',
-                      'fraud' => 'Dugaan penipuan',
-                      'other' => 'Lainnya',
-                  ];
-                  $isImageReport = $report['image_data'] !== null;
-                ?>
-                <tr>
-                  <td><span class="category-tag"><?= $isImageReport ? 'Foto chat' : 'Akun' ?></span></td>
-                  <td><?= escapeHtml($report['reporter_name']) ?></td>
-                  <td><?= escapeHtml($report['reported_name']) ?></td>
-                  <td style="white-space:normal;min-width:220px"><strong><?= escapeHtml($reportReasons[$report['reason']] ?? 'Lainnya') ?></strong><br><?= escapeHtml($report['details']) ?></td>
-                  <td><?php if ($isImageReport): ?><a href="api.php?resource=reported_image&amp;id=<?= (int) $report['message_id'] ?>" target="_blank" rel="noopener noreferrer">Lihat foto</a><?php else: ?>—<?php endif; ?></td>
-                  <td><?= escapeHtml(formatLocalDateTime((string) $report['created_at'])) ?></td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-          <?php if ($reportRows === []): ?><div class="empty-table"><strong>Belum ada laporan.</strong>Laporan dari chat akan tampil di sini untuk ditinjau.</div><?php endif; ?>
         </div>
       </section>
       <?php elseif ($adminPage === 'products'): ?>

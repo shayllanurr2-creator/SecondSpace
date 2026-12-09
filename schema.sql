@@ -111,32 +111,9 @@ CREATE TABLE IF NOT EXISTS marketplace_listings (
     CONSTRAINT fk_marketplace_listings_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS conversations (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    listing_id BIGINT UNSIGNED NOT NULL,
-    buyer_id BIGINT UNSIGNED NOT NULL,
-    seller_id BIGINT UNSIGNED NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'open',
-    completed_by BIGINT UNSIGNED NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    completed_at DATETIME NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_conversations_listing_buyer (listing_id, buyer_id),
-    KEY idx_conversations_buyer (buyer_id, status, created_at DESC),
-    KEY idx_conversations_seller (seller_id, status, created_at DESC),
-    KEY idx_conversations_completed_by (completed_by),
-    CONSTRAINT chk_conversations_status CHECK (status IN ('open', 'completed')),
-    CONSTRAINT chk_conversations_participants CHECK (buyer_id <> seller_id),
-    CONSTRAINT fk_conversations_listing FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id) ON DELETE CASCADE,
-    CONSTRAINT fk_conversations_buyer FOREIGN KEY (buyer_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_conversations_seller FOREIGN KEY (seller_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_conversations_completed_by FOREIGN KEY (completed_by) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS transactions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT UNSIGNED NOT NULL,
-    conversation_id BIGINT UNSIGNED NULL,
     product_name VARCHAR(180) NOT NULL,
     seller VARCHAR(120) NOT NULL,
     seller_user_id BIGINT UNSIGNED NULL,
@@ -146,71 +123,11 @@ CREATE TABLE IF NOT EXISTS transactions (
     PRIMARY KEY (id),
     KEY idx_transactions_created_at (created_at DESC, id DESC),
     KEY idx_transactions_user_id (user_id, created_at DESC),
-    KEY idx_transactions_conversation_id (conversation_id),
     KEY idx_transactions_seller_user_id (seller_user_id, created_at DESC),
     CONSTRAINT chk_transactions_product_name CHECK (CHAR_LENGTH(TRIM(product_name)) BETWEEN 1 AND 180),
     CONSTRAINT chk_transactions_seller CHECK (CHAR_LENGTH(TRIM(seller)) BETWEEN 1 AND 120),
     CONSTRAINT chk_transactions_amount CHECK (amount >= 1000),
     CONSTRAINT chk_transactions_location CHECK (CHAR_LENGTH(TRIM(location)) BETWEEN 1 AND 80),
     CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_transactions_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE SET NULL,
-    CONSTRAINT fk_transactions_conversation FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS seller_reviews (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    conversation_id BIGINT UNSIGNED NOT NULL,
-    reviewer_id BIGINT UNSIGNED NOT NULL,
-    seller_id BIGINT UNSIGNED NOT NULL,
-    rating TINYINT NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_seller_reviews_conversation (conversation_id),
-    KEY idx_seller_reviews_seller (seller_id, created_at DESC),
-    KEY idx_seller_reviews_reviewer (reviewer_id),
-    CONSTRAINT chk_seller_reviews_rating CHECK (rating BETWEEN 1 AND 5),
-    CONSTRAINT fk_seller_reviews_conversation FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE,
-    CONSTRAINT fk_seller_reviews_reviewer FOREIGN KEY (reviewer_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_seller_reviews_seller FOREIGN KEY (seller_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS conversation_messages (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    conversation_id BIGINT UNSIGNED NOT NULL,
-    sender_id BIGINT UNSIGNED NOT NULL,
-    body VARCHAR(2000) NOT NULL DEFAULT '',
-    image_data MEDIUMTEXT NULL,
-    image_mime VARCHAR(40) NULL,
-    read_at DATETIME NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_conversation_messages_created (conversation_id, created_at, id),
-    KEY idx_conversation_messages_sender (sender_id),
-    CONSTRAINT chk_conversation_messages_body_length CHECK (CHAR_LENGTH(body) <= 2000),
-    CONSTRAINT chk_conversation_messages_content CHECK (CHAR_LENGTH(TRIM(body)) > 0 OR image_data IS NOT NULL),
-    CONSTRAINT fk_conversation_messages_conversation FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE,
-    CONSTRAINT fk_conversation_messages_sender FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS user_reports (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    reporter_id BIGINT UNSIGNED NOT NULL,
-    reported_user_id BIGINT UNSIGNED NOT NULL,
-    conversation_id BIGINT UNSIGNED NULL,
-    message_id BIGINT UNSIGNED NULL,
-    reason VARCHAR(40) NOT NULL,
-    details VARCHAR(1000) NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_user_reports_created (created_at DESC, id DESC),
-    KEY idx_user_reports_reporter (reporter_id),
-    KEY idx_user_reports_reported_user (reported_user_id),
-    KEY idx_user_reports_conversation (conversation_id),
-    KEY idx_user_reports_message (message_id),
-    CONSTRAINT chk_user_reports_reason CHECK (reason IN ('inappropriate_image', 'harassment', 'fraud', 'other')),
-    CONSTRAINT chk_user_reports_details CHECK (CHAR_LENGTH(TRIM(details)) BETWEEN 1 AND 1000),
-    CONSTRAINT fk_user_reports_reporter FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_user_reports_reported_user FOREIGN KEY (reported_user_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_user_reports_conversation FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE SET NULL,
-    CONSTRAINT fk_user_reports_message FOREIGN KEY (message_id) REFERENCES conversation_messages (id) ON DELETE SET NULL
+    CONSTRAINT fk_transactions_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

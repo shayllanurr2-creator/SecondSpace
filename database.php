@@ -145,14 +145,10 @@ function getDatabase(): PDO
             'moderation_status' => "VARCHAR(20) NOT NULL DEFAULT 'approved'",
             'rejection_reason' => "VARCHAR(500) NOT NULL DEFAULT ''",
         ],
-        'conversation_messages' => [
-            'read_at' => 'DATETIME NULL',
-        ],
         'password_reset_requests' => [
             'access_token_hash' => 'CHAR(64) NULL',
         ],
         'transactions' => [
-            'conversation_id' => 'BIGINT UNSIGNED NULL',
             'seller_user_id' => 'BIGINT UNSIGNED NULL',
         ],
     ];
@@ -165,9 +161,8 @@ function getDatabase(): PDO
                 $database->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
             }
         }
+        $database->exec("UPDATE users SET profile_image_data = '' WHERE profile_image_data IS NULL");
     }
-    $database->exec("UPDATE users SET profile_image_data = '' WHERE profile_image_data IS NULL");
-
     if (databaseHasTable($database, 'users')) {
         $statement = $database->prepare(
             'SELECT COUNT(*) FROM information_schema.STATISTICS
@@ -183,7 +178,6 @@ function getDatabase(): PDO
         ensureDatabaseIndex($database, 'marketplace_listings', 'idx_marketplace_listings_moderation', '`moderation_status`, `created_at` DESC');
     }
     if (databaseHasTable($database, 'transactions')) {
-        ensureDatabaseIndex($database, 'transactions', 'idx_transactions_conversation_id', '`conversation_id`');
         ensureDatabaseIndex($database, 'transactions', 'idx_transactions_seller_user_id', '`seller_user_id`, `created_at` DESC');
         if (databaseHasColumn($database, 'transactions', 'seller_user_id')
             && databaseHasColumn($database, 'transactions', 'seller')) {
