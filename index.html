@@ -786,9 +786,6 @@
         <button class="icon-button" type="button" aria-label="Jual Barang" data-i18n-aria="sellButton" id="header-sell-button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button class="icon-button" type="button" aria-label="Chat" data-i18n-aria="chatMenu" id="header-chat-button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>
-        </button>
         <button class="icon-button mobile-menu" type="button" aria-label="Menu" data-i18n-aria="menu" id="menu-button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -1369,7 +1366,6 @@
       }
     });
 
-    document.getElementById("header-chat-button").addEventListener("click", openChat);
     document.getElementById("close-chat-dialog").addEventListener("click", () => chatDialog.close());
     document.getElementById("close-sell-dialog").addEventListener("click", () => sellDialog.close());
     sellImageInput.addEventListener("change", () => {
@@ -1743,6 +1739,7 @@
         nav.appendChild(button);
       };
       if (isAuthenticated) {
+        appendMenuButton(t("chatMenu"), openChat);
         appendMenuButton(t("logoutMenu"), logOut);
       } else {
         appendMenuButton(t("loginMenu"), () => window.location.assign("login.php"), "mobile-nav-login");
