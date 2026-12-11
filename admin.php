@@ -50,10 +50,17 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 
 $adminUsername = getApplicationSetting('SECONDSPACE_ADMIN_USER', 'admin_username');
 $adminPassword = getApplicationSetting('SECONDSPACE_ADMIN_PASSWORD', 'admin_password');
+$superadminUsername = getApplicationSetting('SECONDSPACE_SUPERADMIN_USER', 'superadmin_username');
+$superadminPassword = getApplicationSetting('SECONDSPACE_SUPERADMIN_PASSWORD', 'superadmin_password');
 $credentialsConfigured = $adminUsername !== null
     && $adminUsername !== ''
     && $adminPassword !== null
     && strlen($adminPassword) >= 12;
+$superadminConfigured = $superadminUsername !== null
+    && $superadminUsername !== ''
+    && $superadminPassword !== null
+    && strlen($superadminPassword) >= 12;
+$loginConfigured = $credentialsConfigured || $superadminConfigured;
 $errorMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -67,22 +74,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $username = $_POST['username'] ?? '';
             $password = $_POST['password'] ?? '';
 
-            if (!$credentialsConfigured) {
-                $errorMessage = 'Login admin belum dikonfigurasi di server.';
-            } elseif (
-                !is_string($username)
-                || !is_string($password)
-                || strlen($username) > 120
-                || strlen($password) > 1024
-                || !hash_equals($adminUsername, $username)
-                || !hash_equals($adminPassword, $password)
-            ) {
+            if (!is_string($username) || !is_string($password)
+                || strlen($username) > 120 || strlen($password) > 1024) {
                 $errorMessage = 'Username atau password tidak sesuai.';
             } else {
-                session_regenerate_id(true);
-                $_SESSION['admin_authenticated'] = true;
-                $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
-                redirectToAdmin();
+                $role = null;
+                $authenticatedUsername = '';
+
+                if ($superadminConfigured
+                    && hash_equals($superadminUsername, $username)
+                    && hash_equals($superadminPassword, $password)) {
+                    $role = 'superadmin';
+                    $authenticatedUsername = $superadminUsername;
+                } elseif ($credentialsConfigured
+                    && hash_equals($adminUsername, $username)
+                    && hash_equals($adminPassword, $password)) {
+                    $role = 'admin';
+                    $authenticatedUsername = $adminUsername;
+                } else {
+                    $database = getDatabase();
+                    $statement = $database->prepare(
+                        'SELECT id, username, password_hash FROM admin_accounts WHERE username = :username AND is_active = 1 LIMIT 1'
+                    );
+                    $statement->execute(['username' => $username]);
+                    $account = $statement->fetch();
+                    if ($account && password_verify($password, (string) $account['password_hash'])) {
+                        $role = 'admin';
+                        $authenticatedUsername = (string) $account['username'];
+                    }
+                }
+
+                if ($role === null) {
+                    $errorMessage = 'Username atau password tidak sesuai.';
+                } else {
+                    session_regenerate_id(true);
+                    $_SESSION['admin_authenticated'] = true;
+                    $_SESSION['admin_role'] = $role;
+                    $_SESSION['admin_username'] = $authenticatedUsername;
+                    $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+                    redirectToAdmin();
+                }
             }
         } elseif ($action === 'logout' && !empty($_SESSION['admin_authenticated'])) {
             $_SESSION = [];
@@ -104,6 +135,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 header('Location: admin.php?status=logged_out', true, 303);
                 exit;
+            }
+        } elseif (in_array($action, ['create_admin', 'update_admin', 'delete_admin'], true)
+            && !empty($_SESSION['admin_authenticated'])
+            && ($_SESSION['admin_role'] ?? '') === 'superadmin') {
+            $database = getDatabase();
+
+            if ($action === 'delete_admin') {
+                $adminId = filter_var($_POST['admin_id'] ?? null, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
+                if ($adminId === false) {
+                    http_response_code(422);
+                    $errorMessage = 'Akun admin tidak valid.';
+                } else {
+                    $statement = $database->prepare('DELETE FROM admin_accounts WHERE id = :id');
+                    $statement->execute(['id' => $adminId]);
+                    $_SESSION['admin_flash'] = $statement->rowCount() === 1
+                        ? 'Akun admin berhasil dihapus.'
+                        : 'Akun admin tidak ditemukan.';
+                    redirectToAdmin('admins');
+                }
+            } else {
+                $username = trim((string) ($_POST['username'] ?? ''));
+                $password = (string) ($_POST['password'] ?? '');
+                $adminId = $action === 'update_admin'
+                    ? filter_var($_POST['admin_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                    : null;
+
+                if (!preg_match('/\A[A-Za-z0-9._-]{3,120}\z/', $username)) {
+                    http_response_code(422);
+                    $errorMessage = 'Username admin harus 3–120 karakter dan hanya boleh huruf, angka, titik, garis bawah, atau garis miring.';
+                } elseif (strlen($password) < 12 || strlen($password) > 1024) {
+                    http_response_code(422);
+                    $errorMessage = 'Password admin minimal 12 karakter dan maksimal 1024 karakter.';
+                } elseif ($action === 'update_admin' && $adminId === false) {
+                    http_response_code(422);
+                    $errorMessage = 'Akun admin tidak valid.';
+                } else {
+                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    if ($passwordHash === false) {
+                        throw new RuntimeException('Password admin tidak dapat diproses.');
+                    }
+
+                    try {
+                        if ($action === 'create_admin') {
+                            $statement = $database->prepare(
+                                'INSERT INTO admin_accounts (username, password_hash, is_active) VALUES (:username, :password_hash, 1)'
+                            );
+                            $statement->execute(['username' => $username, 'password_hash' => $passwordHash]);
+                            $_SESSION['admin_flash'] = 'Akun admin berhasil dibuat.';
+                        } else {
+                            $statement = $database->prepare(
+                                'UPDATE admin_accounts SET username = :username, password_hash = :password_hash, is_active = 1 WHERE id = :id'
+                            );
+                            $statement->execute([
+                                'username' => $username,
+                                'password_hash' => $passwordHash,
+                                'id' => $adminId,
+                            ]);
+                            $_SESSION['admin_flash'] = $statement->rowCount() === 1
+                                ? 'Akun admin berhasil diperbarui.'
+                                : 'Akun admin tidak berubah atau tidak ditemukan.';
+                        }
+                    } catch (PDOException $error) {
+                        if ((int) $error->getCode() === 23000) {
+                            http_response_code(409);
+                            $errorMessage = 'Username admin sudah digunakan.';
+                        } else {
+                            throw $error;
+                        }
+                    }
+
+                    if ($errorMessage === '') {
+                        redirectToAdmin('admins');
+                    }
+                }
             }
         } elseif ($action === 'update_user_nim' && !empty($_SESSION['admin_authenticated'])) {
             $userId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT, [
@@ -312,8 +419,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $isAuthenticated = !empty($_SESSION['admin_authenticated']);
+$adminRole = (string) ($_SESSION['admin_role'] ?? 'admin');
+$adminDisplayUsername = (string) ($_SESSION['admin_username'] ?? $adminUsername);
+$isSuperadmin = $adminRole === 'superadmin';
 $adminPage = $_GET['page'] ?? 'overview';
-if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'password_resets', 'transactions', 'activities'], true)) {
+if (!is_string($adminPage) || !in_array($adminPage, ['overview', 'approvals', 'products', 'categories', 'locations', 'reviews', 'users', 'password_resets', 'transactions', 'activities', 'admins'], true)) {
     $adminPage = 'overview';
 }
 $csrfToken = getCsrfToken();
@@ -338,6 +448,7 @@ $passwordResetRows = [];
 $transactionRows = [];
 $categoryRows = [];
 $activityRows = [];
+$adminRows = [];
 $stats = [
     'total_products' => 0,
     'total_categories' => 0,
@@ -350,6 +461,14 @@ $stats = [
 
 if ($isAuthenticated) {
     $database = getDatabase();
+    if ($adminPage === 'admins' && !$isSuperadmin) {
+        redirectToAdmin('overview');
+    }
+    if ($isSuperadmin && $adminPage === 'admins') {
+        $adminRows = $database->query(
+            'SELECT id, username, is_active, created_at, updated_at FROM admin_accounts ORDER BY username ASC'
+        )->fetchAll();
+    }
     $pendingListingCount = (int) $database->query(
         "SELECT COUNT(*) FROM marketplace_listings WHERE moderation_status = 'pending' AND status = 'active'"
     )->fetchColumn();
@@ -520,6 +639,7 @@ $adminPageTitles = [
     'password_resets' => 'Permintaan reset password',
     'transactions' => 'Transaksi dilaporkan',
     'activities' => 'Aktivitas',
+    'admins' => 'Kelola admin',
 ];
 $pageTitle = $isAuthenticated
     ? $adminPageTitles[$adminPage] . ' — Dashboard Admin — SecondSpace'
@@ -614,19 +734,19 @@ $pageTitle = $isAuthenticated
       <p class="login-intro">Pantau barang, kategori, dan aktivitas marketplace SecondSpace.</p>
       <?php if ($flashMessage !== ''): ?><p class="flash-message" role="status"><?= escapeHtml((string) $flashMessage) ?></p><?php endif; ?>
       <?php if ($errorMessage !== ''): ?><p class="error-message" role="alert"><?= escapeHtml($errorMessage) ?></p><?php endif; ?>
-      <?php if (!$credentialsConfigured): ?>
-        <p class="setup-message">Login belum aktif. Atur <code>SECONDSPACE_ADMIN_USER</code> dan <code>SECONDSPACE_ADMIN_PASSWORD</code> di environment server atau <code>admin_username</code> dan <code>admin_password</code> di <code>hosting-config.php</code>. Password minimal 12 karakter.</p>
+      <?php if (!$loginConfigured): ?>
+        <p class="setup-message">Login belum aktif. Atur kredensial admin atau superadmin di environment server atau <code>hosting-config.php</code>. Password minimal 12 karakter.</p>
       <?php endif; ?>
       <form class="login-form" method="post" action="admin.php">
         <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
         <input type="hidden" name="action" value="login">
         <label for="username">Username
-          <input id="username" name="username" autocomplete="username" required maxlength="120" <?= $credentialsConfigured ? 'autofocus' : 'disabled' ?>>
+          <input id="username" name="username" autocomplete="username" required maxlength="120" <?= $loginConfigured ? 'autofocus' : 'disabled' ?>>
         </label>
         <label for="password">Password
-          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" <?= $credentialsConfigured ? '' : 'disabled' ?>>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" <?= $loginConfigured ? '' : 'disabled' ?>>
         </label>
-        <button class="login-submit" type="submit" <?= $credentialsConfigured ? '' : 'disabled' ?>>Masuk ke dashboard</button>
+        <button class="login-submit" type="submit" <?= $loginConfigured ? '' : 'disabled' ?>>Masuk ke dashboard</button>
       </form>
       <a class="back-link" href="index.php">&larr; Kembali ke marketplace</a>
       <div class="login-footer">SecondSpace &middot; Area admin yang aman</div>
@@ -659,6 +779,12 @@ $pageTitle = $isAuthenticated
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/><path d="M3 4v5h5"/></svg>
         <span>Aktivitas</span>
       </a>
+      <?php if ($isSuperadmin): ?>
+      <a class="side-link <?= $adminPage === 'admins' ? 'active' : '' ?>" href="admin.php?page=admins" title="Kelola admin" <?= $adminPage === 'admins' ? 'aria-current="page"' : '' ?>>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m18 8 2 2 3-3"/></svg>
+        <span>Kelola admin</span>
+      </a>
+      <?php endif; ?>
       <div class="sidebar-bottom">
         <p class="side-caption">NAVIGASI</p>
         <a class="store-link" href="index.php">
@@ -671,8 +797,8 @@ $pageTitle = $isAuthenticated
       <header class="topbar">
         <div class="breadcrumb">SecondSpace <span>&nbsp;/&nbsp;</span> <strong><?= escapeHtml($adminPageTitles[$adminPage]) ?></strong></div>
         <div class="admin-user">
-          <span class="admin-avatar"><?= escapeHtml(strtoupper(substr($adminUsername !== false ? $adminUsername : 'A', 0, 1))) ?></span>
-          <span class="admin-user-copy"><strong><?= escapeHtml($adminUsername !== false ? $adminUsername : 'Admin') ?></strong><span>Administrator</span></span>
+          <span class="admin-avatar"><?= escapeHtml(strtoupper(substr($adminDisplayUsername, 0, 1))) ?></span>
+          <span class="admin-user-copy"><strong><?= escapeHtml($adminDisplayUsername) ?></strong><span><?= $isSuperadmin ? 'Superadmin' : 'Administrator' ?></span></span>
           <form class="logout-form" method="post" action="admin.php">
             <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
             <input type="hidden" name="action" value="logout">
@@ -689,7 +815,64 @@ $pageTitle = $isAuthenticated
           <a href="<?= escapeHtml($resetLink) ?>" target="_blank" rel="noopener noreferrer">Buka tautan reset</a>
         </p>
       <?php endif; ?>
-      <?php if ($adminPage === 'overview'): ?>
+      <?php if ($adminPage === 'admins' && $isSuperadmin): ?>
+      <section id="admins">
+        <div class="page-heading">
+          <div><div class="eyebrow">AKSES DASHBOARD</div><h1>Kelola admin</h1><p>Buat atau perbarui akun administrator yang dapat masuk ke dashboard.</p></div>
+        </div>
+        <div class="panel table-panel">
+          <div class="panel-heading">
+            <div><h2 class="table-title">Tambah admin baru</h2><p>Username 3–120 karakter; password minimal 12 karakter.</p></div>
+          </div>
+          <form method="post" action="admin.php?page=admins" class="filter-row" style="padding:18px">
+            <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
+            <input type="hidden" name="action" value="create_admin">
+            <label>Username <input name="username" maxlength="120" autocomplete="username" required></label>
+            <label>Password <input name="password" type="password" maxlength="1024" autocomplete="new-password" required></label>
+            <button class="login-submit" type="submit" style="width:auto;padding:12px 18px">Buat admin</button>
+          </form>
+        </div>
+        <section class="panel table-panel" style="margin-top:18px">
+          <div class="panel-heading"><div><h2 class="table-title">Admin terdaftar</h2><p><?= count($adminRows) ?> akun admin database</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+              <tbody>
+              <?php if (count($adminRows) === 0): ?>
+                <tr><td colspan="5" class="table-empty">Belum ada akun admin database.</td></tr>
+              <?php else: foreach ($adminRows as $admin): ?>
+                <tr>
+                  <td><?= escapeHtml((string) $admin['username']) ?></td>
+                  <td><span class="status-badge">Admin</span></td>
+                  <td><?= (int) $admin['is_active'] === 1 ? 'Aktif' : 'Nonaktif' ?></td>
+                  <td><?= escapeHtml(formatLocalDateTime((string) $admin['created_at'])) ?></td>
+                  <td>
+                    <details>
+                      <summary>Perbarui</summary>
+                      <form method="post" action="admin.php?page=admins" style="display:grid;gap:8px;min-width:230px">
+                        <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
+                        <input type="hidden" name="action" value="update_admin">
+                        <input type="hidden" name="admin_id" value="<?= (int) $admin['id'] ?>">
+                        <input name="username" value="<?= escapeHtml((string) $admin['username']) ?>" maxlength="120" required>
+                        <input name="password" type="password" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="Password baru" required>
+                        <button type="submit" class="login-submit" style="width:auto;padding:8px 12px">Simpan</button>
+                      </form>
+                    </details>
+                    <form method="post" action="admin.php?page=admins" style="display:inline;margin-left:8px" onsubmit="return confirm('Hapus akun admin ini?')">
+                      <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrfToken) ?>">
+                      <input type="hidden" name="action" value="delete_admin">
+                      <input type="hidden" name="admin_id" value="<?= (int) $admin['id'] ?>">
+                      <button type="submit" class="reject-button">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              <?php endforeach; endif; ?>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+      <?php elseif ($adminPage === 'overview'): ?>
       <section id="overview">
         <div class="page-heading">
           <div><div class="eyebrow">OVERVIEW MARKETPLACE</div><h1>Selamat datang, Admin.</h1><p>Ringkasan barang, transaksi, pengguna, dan ulasan barang.</p></div>

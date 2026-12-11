@@ -9,5 +9,7 @@ return [
     'db_password' => '',
     'admin_username' => '',
     'admin_password' => '',
+    'superadmin_username' => '',
+    'superadmin_password' => '',
     'app_url' => 'https://secondspace.page.gd',
 ];
