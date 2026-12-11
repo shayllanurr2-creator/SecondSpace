@@ -59,7 +59,7 @@ $credentialsConfigured = $adminUsername !== null
 $superadminConfigured = $superadminUsername !== null
     && $superadminUsername !== ''
     && $superadminPassword !== null
-    && strlen($superadminPassword) >= 12;
+    && strlen($superadminPassword) >= 11;
 $loginConfigured = $credentialsConfigured || $superadminConfigured;
 $errorMessage = '';
 
