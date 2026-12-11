@@ -169,6 +169,32 @@ function getDatabase(): PDO
         }
         $database->exec("UPDATE users SET profile_image_data = '' WHERE profile_image_data IS NULL");
     }
+    if (databaseHasTable($database, 'admin_accounts')) {
+        $superadminUsername = getApplicationSetting('SECONDSPACE_SUPERADMIN_USER', 'superadmin_username');
+        $superadminPassword = getApplicationSetting('SECONDSPACE_SUPERADMIN_PASSWORD', 'superadmin_password');
+        if (is_string($superadminUsername) && $superadminUsername !== ''
+            && is_string($superadminPassword) && strlen($superadminPassword) >= 11) {
+            $statement = $database->prepare(
+                'SELECT password_hash FROM admin_accounts WHERE username = :username LIMIT 1'
+            );
+            $statement->execute(['username' => $superadminUsername]);
+            $account = $statement->fetch();
+            if (!$account || !password_verify($superadminPassword, (string) $account['password_hash'])) {
+                $passwordHash = password_hash($superadminPassword, PASSWORD_DEFAULT);
+                if ($passwordHash !== false) {
+                    $statement = $database->prepare(
+                        'INSERT INTO admin_accounts (username, password_hash, is_active)
+                         VALUES (:username, :password_hash, 1)
+                         ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), is_active = 1'
+                    );
+                    $statement->execute([
+                        'username' => $superadminUsername,
+                        'password_hash' => $passwordHash,
+                    ]);
+                }
+            }
+        }
+    }
     if (databaseHasTable($database, 'users')) {
         $statement = $database->prepare(
             'SELECT COUNT(*) FROM information_schema.STATISTICS

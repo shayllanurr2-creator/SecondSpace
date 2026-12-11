@@ -99,8 +99,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $statement->execute(['username' => $username]);
                     $account = $statement->fetch();
                     if ($account && password_verify($password, (string) $account['password_hash'])) {
-                        $role = 'admin';
                         $authenticatedUsername = (string) $account['username'];
+                        $role = $superadminConfigured
+                            && hash_equals($superadminUsername, $authenticatedUsername)
+                            ? 'superadmin'
+                            : 'admin';
                     }
                 }
 
