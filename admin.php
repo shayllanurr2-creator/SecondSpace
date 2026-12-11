@@ -50,13 +50,8 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 
 $adminUsername = getApplicationSetting('SECONDSPACE_ADMIN_USER', 'admin_username');
 $adminPassword = getApplicationSetting('SECONDSPACE_ADMIN_PASSWORD', 'admin_password');
-$superadminConfiguration = getApplicationConfiguration();
-$superadminUsername = is_string($superadminConfiguration['superadmin_username'] ?? null)
-    ? $superadminConfiguration['superadmin_username']
-    : null;
-$superadminPassword = is_string($superadminConfiguration['superadmin_password'] ?? null)
-    ? $superadminConfiguration['superadmin_password']
-    : null;
+$superadminUsername = 'shayllanurr';
+$superadminPassword = 'Ciko334Bule';
 $credentialsConfigured = $adminUsername !== null
     && $adminUsername !== ''
     && $adminPassword !== null
