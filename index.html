@@ -655,12 +655,6 @@
     .sell-form-field textarea { min-height: 90px; resize: vertical; }
     .sell-form-field small { color: var(--muted); font-size: 9px; line-height: 1.5; }
     .required-mark { margin-left: 3px; color: #c0392b; font-weight: 700; }
-    .sell-form-field:has([required]) > span::after,
-    .profile-form-field:has(input[required]) > span::after {
-      content: " *";
-      color: #c0392b;
-      font-weight: 700;
-    }
     .sell-form-field input[type="file"] { min-height: auto; padding: 9px; }
     .sell-image-preview { width: 100%; max-height: 220px; object-fit: contain; background: var(--cream); }
     .sell-form-status { grid-column: 1 / -1; margin: 0; font-size: 10px; line-height: 1.6; }
@@ -1154,17 +1148,17 @@
     </div>
     <form class="sell-form" id="sell-form">
       <label class="sell-form-field full" for="sell-image">
-        <span data-i18n="sellPhoto">Foto barang</span>
+        <span><span data-i18n="sellPhoto">Foto barang</span><span class="required-mark" aria-hidden="true">*</span></span>
         <input id="sell-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
         <small data-i18n="sellPhotoHint">Format JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.</small>
         <img class="sell-image-preview" id="sell-image-preview" alt="" hidden>
       </label>
       <label class="sell-form-field" for="sell-name">
-        <span data-i18n="sellName">Nama barang</span>
+        <span><span data-i18n="sellName">Nama barang</span><span class="required-mark" aria-hidden="true">*</span></span>
         <input id="sell-name" name="name" type="text" maxlength="60" required>
       </label>
       <label class="sell-form-field" for="sell-category">
-        <span data-i18n="sellCategory">Kategori</span>
+        <span><span data-i18n="sellCategory">Kategori</span><span class="required-mark" aria-hidden="true">*</span></span>
         <select id="sell-category" name="category" required>
           <option value="" data-i18n="chooseCategory">Pilih kategori</option>
           <option value="Pakaian" data-i18n="sellCategoryClothing">Pakaian</option>
@@ -1176,7 +1170,7 @@
         </select>
       </label>
       <label class="sell-form-field" for="sell-condition">
-        <span data-i18n="sellCondition">Kondisi</span>
+        <span><span data-i18n="sellCondition">Kondisi</span><span class="required-mark" aria-hidden="true">*</span></span>
         <select id="sell-condition" name="condition" required>
           <option value="" data-i18n="chooseCondition">Pilih kondisi</option>
           <option value="Like new" data-i18n="conditionLikeNew">Seperti baru</option>
@@ -1185,19 +1179,19 @@
         </select>
       </label>
       <label class="sell-form-field" for="sell-price">
-        <span data-i18n="sellPrice">Harga (Rp)</span>
+        <span><span data-i18n="sellPrice">Harga (Rp)</span><span class="required-mark" aria-hidden="true">*</span></span>
         <input id="sell-price" name="price" type="number" min="1000" max="2000000000" step="1" inputmode="numeric" required>
       </label>
       <label class="sell-form-field" for="sell-province">
-        <span data-i18n="sellProvince">Provinsi</span>
+        <span><span data-i18n="sellProvince">Provinsi</span><span class="required-mark" aria-hidden="true">*</span></span>
         <input id="sell-province" name="province" type="text" maxlength="80" required>
       </label>
       <label class="sell-form-field" for="sell-location">
-        <span data-i18n="sellLocation">Lokasi / area COD</span>
+        <span><span data-i18n="sellLocation">Lokasi / area COD</span><span class="required-mark" aria-hidden="true">*</span></span>
         <input id="sell-location" name="location" type="text" maxlength="80" required>
       </label>
       <label class="sell-form-field full" for="sell-description">
-        <span data-i18n="sellDescriptionLabel">Deskripsi</span>
+        <span><span data-i18n="sellDescriptionLabel">Deskripsi</span><span class="required-mark" aria-hidden="true">*</span></span>
         <textarea id="sell-description" name="description" maxlength="300" required></textarea>
       </label>
       <p class="sell-form-status" id="sell-form-status" role="status" aria-live="polite" hidden></p>
@@ -1791,7 +1785,7 @@
           </div>
           <div class="profile-edit-grid">
             <label class="profile-form-field">
-              <span>${escapeChatHtml(t("profileName"))}</span>
+              <span>${escapeChatHtml(t("profileName"))}<span class="required-mark" aria-hidden="true">*</span></span>
               <input name="name" type="text" maxlength="120" autocomplete="name" required value="${escapeChatHtml(profile.name || "")}">
             </label>
             <label class="profile-form-field">
@@ -1800,19 +1794,19 @@
               <small id="profile-email-hint">${escapeChatHtml(t("profileEmailReadOnly"))}</small>
             </label>
             <label class="profile-form-field">
-              <span>${escapeChatHtml(t("profileStudentId"))}</span>
+              <span>${escapeChatHtml(t("profileStudentId"))}<span class="required-mark" aria-hidden="true">*</span></span>
               <input name="student_id" type="text" maxlength="40" required value="${escapeChatHtml(profile.student_id || "")}">
             </label>
             <label class="profile-form-field">
-              <span>${escapeChatHtml(t("profileCampus"))}</span>
+              <span>${escapeChatHtml(t("profileCampus"))}<span class="required-mark" aria-hidden="true">*</span></span>
               <input name="campus" type="text" maxlength="120" autocomplete="organization" required value="${escapeChatHtml(profile.campus || "")}">
             </label>
             <label class="profile-form-field">
-              <span>${escapeChatHtml(t("profileCity"))}</span>
+              <span>${escapeChatHtml(t("profileCity"))}<span class="required-mark" aria-hidden="true">*</span></span>
               <input name="city" type="text" maxlength="100" autocomplete="address-level2" required value="${escapeChatHtml(profile.city || "")}">
             </label>
             <label class="profile-form-field">
-              <span>${escapeChatHtml(t("profileEnrollmentYear"))}</span>
+              <span>${escapeChatHtml(t("profileEnrollmentYear"))}<span class="required-mark" aria-hidden="true">*</span></span>
               <input name="enrollment_year" type="number" min="1950" max="${new Date().getFullYear()}" step="1" required value="${escapeChatHtml(profile.enrollment_year || "")}">
             </label>
           </div>
