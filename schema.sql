@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS marketplace_listings (
     image_data MEDIUMTEXT NOT NULL,
     image_mime VARCHAR(40) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
+    is_reserved TINYINT(1) NOT NULL DEFAULT 0,
     moderation_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     rejection_reason VARCHAR(500) NOT NULL DEFAULT '',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -97,6 +98,7 @@ CREATE TABLE IF NOT EXISTS marketplace_listings (
     KEY idx_marketplace_listings_active (status, province, created_at DESC),
     KEY idx_marketplace_listings_seller (seller_user_id, created_at DESC),
     KEY idx_marketplace_listings_moderation (moderation_status, created_at DESC),
+    KEY idx_marketplace_listings_available (status, moderation_status, is_reserved, created_at DESC),
     CONSTRAINT chk_marketplace_listings_name CHECK (CHAR_LENGTH(TRIM(name)) BETWEEN 1 AND 60),
     CONSTRAINT chk_marketplace_listings_campus CHECK (CHAR_LENGTH(TRIM(campus)) BETWEEN 1 AND 120),
     CONSTRAINT chk_marketplace_listings_province CHECK (CHAR_LENGTH(TRIM(province)) BETWEEN 1 AND 80),
@@ -119,17 +121,42 @@ CREATE TABLE IF NOT EXISTS transactions (
     seller_user_id BIGINT UNSIGNED NULL,
     amount INT NOT NULL,
     location VARCHAR(80) NOT NULL,
+    listing_id BIGINT UNSIGNED NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'completed',
+    buyer_confirmed_at DATETIME NULL,
+    seller_confirmed_at DATETIME NULL,
+    completed_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_transactions_created_at (created_at DESC, id DESC),
     KEY idx_transactions_user_id (user_id, created_at DESC),
     KEY idx_transactions_seller_user_id (seller_user_id, created_at DESC),
+    KEY idx_transactions_listing_status (listing_id, status, created_at DESC),
     CONSTRAINT chk_transactions_product_name CHECK (CHAR_LENGTH(TRIM(product_name)) BETWEEN 1 AND 180),
     CONSTRAINT chk_transactions_seller CHECK (CHAR_LENGTH(TRIM(seller)) BETWEEN 1 AND 120),
     CONSTRAINT chk_transactions_amount CHECK (amount >= 1000),
     CONSTRAINT chk_transactions_location CHECK (CHAR_LENGTH(TRIM(location)) BETWEEN 1 AND 80),
     CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_transactions_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE SET NULL
+    CONSTRAINT fk_transactions_seller FOREIGN KEY (seller_user_id) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT fk_transactions_listing FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS transaction_reviews (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    transaction_id BIGINT UNSIGNED NOT NULL,
+    buyer_id BIGINT UNSIGNED NOT NULL,
+    seller_id BIGINT UNSIGNED NOT NULL,
+    rating TINYINT NOT NULL,
+    review_text VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_transaction_reviews_transaction (transaction_id),
+    KEY idx_transaction_reviews_seller_created (seller_id, created_at DESC),
+    CONSTRAINT chk_transaction_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_transaction_reviews_text CHECK (CHAR_LENGTH(TRIM(review_text)) BETWEEN 1 AND 500),
+    CONSTRAINT fk_transaction_reviews_transaction FOREIGN KEY (transaction_id) REFERENCES transactions (id) ON DELETE CASCADE,
+    CONSTRAINT fk_transaction_reviews_buyer FOREIGN KEY (buyer_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_transaction_reviews_seller FOREIGN KEY (seller_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS chat_threads (

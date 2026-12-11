@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'auth.php';
-requireUserAuthentication();
+startUserSession();
+$isAuthenticated = isUserAuthenticated();
 header('Cache-Control: no-store');
 
 $userCsrfToken = userCsrfToken();
@@ -15,4 +16,4 @@ if ($page === false) {
 $csrfToken = htmlspecialchars($userCsrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $page = str_replace('__USER_CSRF_TOKEN__', $csrfToken, $page);
 $page = str_replace('__USER_ID__', (string) ((int) ($_SESSION['user']['id'] ?? 0)), $page);
-echo str_replace('__USER_AUTHENTICATED__', 'true', $page);
+echo str_replace('__USER_AUTHENTICATED__', $isAuthenticated ? 'true' : 'false', $page);

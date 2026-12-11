@@ -388,7 +388,11 @@ if ($isAuthenticated) {
         $stats['total_transactions'] = (int) $database->query('SELECT COUNT(*) FROM transactions')->fetchColumn();
         $reviewStats = $database->query(
             "SELECT COALESCE(AVG(rating), 0) AS average_rating, COUNT(*) AS total_reviews
-             FROM product_reviews"
+             FROM (
+                 SELECT rating FROM product_reviews
+                 UNION ALL
+                 SELECT rating FROM transaction_reviews
+             ) AS all_reviews"
         )->fetch();
         $stats['average_rating'] = (float) $reviewStats['average_rating'];
         $stats['total_reviews'] = (int) $reviewStats['total_reviews'];
@@ -448,10 +452,17 @@ if ($isAuthenticated) {
     } elseif ($adminPage === 'reviews') {
         $reviewRows = $database->query(
             "SELECT 'Barang' AS review_type, p.name AS item_name, p.seller AS reviewer_name,
-                    r.rating, r.created_at, r.id AS review_id
+                    r.rating, r.created_at, r.id AS review_id, '' AS review_text
              FROM product_reviews r
              INNER JOIN products p ON p.id = r.product_id
-             ORDER BY r.created_at DESC, r.id DESC"
+             UNION ALL
+             SELECT 'Transaksi' AS review_type, l.name AS item_name, buyer.name AS reviewer_name,
+                    r.rating, r.created_at, r.id AS review_id, r.review_text
+             FROM transaction_reviews r
+             INNER JOIN transactions t ON t.id = r.transaction_id
+             INNER JOIN marketplace_listings l ON l.id = t.listing_id
+             INNER JOIN users buyer ON buyer.id = r.buyer_id
+             ORDER BY created_at DESC, review_id DESC"
         )->fetchAll();
     } elseif ($adminPage === 'users') {
         $userRows = $database->query(
@@ -759,18 +770,19 @@ $pageTitle = $isAuthenticated
         </div>
       </section>
       <?php elseif ($adminPage === 'reviews'): ?>
-      <div class="page-heading"><div><div class="eyebrow">ULASAN MARKETPLACE</div><h1>Ulasan barang</h1><p>Ulasan yang ditinggalkan pada katalog barang.</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">ULASAN MARKETPLACE</div><h1>Rating dan ulasan</h1><p>Rating katalog dan ulasan transaksi dari pembeli.</p></div></div>
       <section class="panel table-panel" aria-label="Daftar ulasan">
-        <div class="panel-heading"><div><h2 class="table-title">Semua ulasan barang</h2><p>Ulasan pada katalog barang</p></div></div>
+        <div class="panel-heading"><div><h2 class="table-title">Semua ulasan</h2><p>Rating dan ulasan yang tersimpan</p></div></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Jenis</th><th>Barang</th><th>Penjual / pemberi rating</th><th>Rating</th><th>Waktu</th></tr></thead>
+            <thead><tr><th>Jenis</th><th>Barang</th><th>Pemberi rating</th><th>Rating</th><th>Ulasan</th><th>Waktu</th></tr></thead>
             <tbody><?php foreach ($reviewRows as $review): ?>
               <tr>
                 <td><span class="category-tag"><?= escapeHtml($review['review_type']) ?></span></td>
                 <td><?= escapeHtml($review['item_name']) ?></td>
                 <td><?= escapeHtml($review['reviewer_name']) ?></td>
                 <td><span class="stars" aria-label="<?= (int) $review['rating'] ?> dari 5"><?= str_repeat('★', (int) $review['rating']) ?><?= str_repeat('☆', 5 - (int) $review['rating']) ?></span></td>
+                <td><?= $review['review_text'] !== '' ? escapeHtml($review['review_text']) : '—' ?></td>
                 <td><?= escapeHtml(formatLocalDateTime((string) $review['created_at'])) ?></td>
               </tr>
             <?php endforeach; ?></tbody>

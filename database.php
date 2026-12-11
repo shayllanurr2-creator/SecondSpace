@@ -144,12 +144,18 @@ function getDatabase(): PDO
         'marketplace_listings' => [
             'moderation_status' => "VARCHAR(20) NOT NULL DEFAULT 'approved'",
             'rejection_reason' => "VARCHAR(500) NOT NULL DEFAULT ''",
+            'is_reserved' => 'TINYINT(1) NOT NULL DEFAULT 0',
         ],
         'password_reset_requests' => [
             'access_token_hash' => 'CHAR(64) NULL',
         ],
         'transactions' => [
             'seller_user_id' => 'BIGINT UNSIGNED NULL',
+            'listing_id' => 'BIGINT UNSIGNED NULL',
+            'status' => "VARCHAR(20) NOT NULL DEFAULT 'completed'",
+            'buyer_confirmed_at' => 'DATETIME NULL',
+            'seller_confirmed_at' => 'DATETIME NULL',
+            'completed_at' => 'DATETIME NULL',
         ],
     ];
     foreach ($columnMigrations as $table => $columns) {
@@ -176,9 +182,23 @@ function getDatabase(): PDO
 
     if (databaseHasTable($database, 'marketplace_listings')) {
         ensureDatabaseIndex($database, 'marketplace_listings', 'idx_marketplace_listings_moderation', '`moderation_status`, `created_at` DESC');
+        ensureDatabaseIndex($database, 'marketplace_listings', 'idx_marketplace_listings_available', '`status`, `moderation_status`, `is_reserved`, `created_at` DESC');
     }
     if (databaseHasTable($database, 'transactions')) {
         ensureDatabaseIndex($database, 'transactions', 'idx_transactions_seller_user_id', '`seller_user_id`, `created_at` DESC');
+        ensureDatabaseIndex($database, 'transactions', 'idx_transactions_listing_status', '`listing_id`, `status`, `created_at` DESC');
+        $statement = $database->prepare(
+            'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+             WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND CONSTRAINT_NAME = :constraint_name'
+        );
+        $statement->execute(['table_name' => 'transactions', 'constraint_name' => 'fk_transactions_listing']);
+        if ((int) $statement->fetchColumn() === 0) {
+            $database->exec(
+                'ALTER TABLE transactions
+                 ADD CONSTRAINT fk_transactions_listing
+                 FOREIGN KEY (listing_id) REFERENCES marketplace_listings (id) ON DELETE SET NULL'
+            );
+        }
         if (databaseHasColumn($database, 'transactions', 'seller_user_id')
             && databaseHasColumn($database, 'transactions', 'seller')) {
             $database->exec(

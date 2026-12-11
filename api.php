@@ -148,7 +148,7 @@ function validateImageData(array $body, string $field = 'image'): array
 try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $resource = $_GET['resource'] ?? 'products';
-    $supportedResources = ['products', 'health', 'transactions', 'listings', 'listing_image', 'chats', 'chat_messages'];
+    $supportedResources = ['products', 'health', 'transactions', 'transaction_reviews', 'profile', 'listings', 'listing_image', 'chats', 'chat_messages'];
     if (!is_string($resource) || !in_array($resource, $supportedResources, true)) {
         throw new ApiException('Resource tidak ditemukan.', 404);
     }
@@ -160,6 +160,152 @@ try {
         }
         getDatabase();
         respond(200, ['status' => 'ok']);
+    }
+
+    if ($resource === 'profile') {
+        if (!in_array($method, ['GET', 'PUT'], true)) {
+            header('Allow: GET, PUT');
+            throw new ApiException('Metode tidak diizinkan.', 405);
+        }
+        $userId = requireApiUser();
+        requireApiCsrf();
+        $database = getDatabase();
+
+        if ($method === 'PUT') {
+            $body = readJsonBody();
+            $name = validateText($body, 'name', 120);
+            $campus = validateText($body, 'campus', 120);
+            $city = validateText($body, 'city', 100);
+            $studentId = $body['student_id'] ?? '';
+            if (!is_string($studentId)) {
+                throw new ApiException('NIM wajib berupa teks.', 422);
+            }
+            $studentId = trim($studentId);
+            if ($studentId !== '' && preg_match('/\A[A-Za-z0-9][A-Za-z0-9.\/-]{3,39}\z/', $studentId) !== 1) {
+                throw new ApiException('Masukkan NIM yang valid (4–40 karakter, huruf, angka, titik, garis miring, atau tanda hubung).', 422);
+            }
+
+            $yearValue = $body['enrollment_year'] ?? null;
+            $enrollmentYear = null;
+            if ($yearValue !== null && $yearValue !== '') {
+                if (!is_int($yearValue) && !is_string($yearValue)) {
+                    throw new ApiException('Tahun masuk tidak valid.', 422);
+                }
+                $enrollmentYear = filter_var($yearValue, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1950, 'max_range' => (int) date('Y')],
+                ]);
+                if ($enrollmentYear === false) {
+                    throw new ApiException('Tahun masuk tidak valid.', 422);
+                }
+            }
+
+            $profileImage = null;
+            if (array_key_exists('profile_image', $body)) {
+                $profileImage = $body['profile_image'] === null
+                    ? ['data' => '', 'mime' => '']
+                    : validateImageData($body, 'profile_image');
+            }
+
+            $imageUpdate = $profileImage === null
+                ? ''
+                : ', profile_image_data = :profile_image_data, profile_image_mime = :profile_image_mime';
+            $parameters = [
+                'name' => $name,
+                'student_id' => $studentId === '' ? null : $studentId,
+                'campus' => $campus,
+                'city' => $city,
+                'enrollment_year' => $enrollmentYear,
+                'user_id' => $userId,
+            ];
+            if ($profileImage !== null) {
+                $parameters['profile_image_data'] = $profileImage['data'];
+                $parameters['profile_image_mime'] = $profileImage['mime'];
+            }
+
+            try {
+                $statement = $database->prepare(
+                    'UPDATE users
+                     SET name = :name, student_id = :student_id, campus = :campus,
+                         city = :city, enrollment_year = :enrollment_year' . $imageUpdate . '
+                     WHERE id = :user_id'
+                );
+                $statement->execute($parameters);
+            } catch (PDOException $error) {
+                if ((int) $error->getCode() === 23000 || str_contains(strtolower($error->getMessage()), 'unique')) {
+                    throw new ApiException('NIM tersebut sudah digunakan akun lain.', 409);
+                }
+                throw $error;
+            }
+
+            if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+                $_SESSION['user']['name'] = $name;
+                $_SESSION['user']['campus'] = $campus;
+                $_SESSION['user']['city'] = $city;
+                $_SESSION['user']['enrollment_year'] = $enrollmentYear;
+            }
+        }
+
+        $statement = $database->prepare(
+            'SELECT name, email, student_id, campus, city, enrollment_year,
+                    profile_image_data, profile_image_mime
+             FROM users WHERE id = :user_id LIMIT 1'
+        );
+        $statement->execute(['user_id' => $userId]);
+        $profile = $statement->fetch();
+        if ($profile === false) {
+            throw new ApiException('Profil pengguna tidak ditemukan.', 404);
+        }
+
+        $profileImageData = $profile['profile_image_data'] ?? '';
+        $profileImageMime = $profile['profile_image_mime'] ?? '';
+        $profileImage = is_string($profileImageData)
+            && $profileImageData !== ''
+            && in_array($profileImageMime, ['image/jpeg', 'image/png', 'image/webp'], true)
+                ? 'data:' . $profileImageMime . ';base64,' . $profileImageData
+                : null;
+        $profileData = [
+            'name' => $profile['name'],
+            'email' => $profile['email'],
+            'student_id' => $profile['student_id'],
+            'campus' => $profile['campus'],
+            'city' => $profile['city'],
+            'enrollment_year' => $profile['enrollment_year'] === null ? null : (int) $profile['enrollment_year'],
+            'profile_image' => $profileImage,
+        ];
+
+        if ($method === 'PUT') {
+            respond(200, ['data' => ['profile' => $profileData]]);
+        }
+
+        $statement = $database->prepare(
+            "SELECT id, name, category, `condition`, price, location, description, created_at, is_reserved
+             FROM marketplace_listings
+             WHERE seller_user_id = :user_id AND status = 'active' AND moderation_status = 'approved'
+             ORDER BY created_at DESC, id DESC
+             LIMIT 100"
+        );
+        $statement->execute(['user_id' => $userId]);
+        $listings = array_map(static function (array $listing): array {
+            return [
+                'id' => (int) $listing['id'],
+                'name' => $listing['name'],
+                'category' => $listing['category'],
+                'condition' => $listing['condition'],
+                'price' => (int) $listing['price'],
+                'location' => $listing['location'],
+                'description' => $listing['description'],
+                'is_reserved' => (bool) $listing['is_reserved'],
+                'image' => 'api.php?resource=listing_image&id=' . (int) $listing['id'],
+                'created_at' => $listing['created_at'],
+            ];
+        }, $statement->fetchAll());
+
+        respond(200, [
+            'data' => [
+                'profile' => $profileData,
+                'listings' => $listings,
+            ],
+        ]);
     }
 
     if ($resource === 'listing_image') {
@@ -254,7 +400,7 @@ try {
         }
         $statement = $database->prepare(
             "SELECT id, seller_user_id FROM marketplace_listings
-             WHERE id = :id AND status = 'active' AND moderation_status = 'approved'"
+             WHERE id = :id AND status = 'active' AND moderation_status = 'approved' AND is_reserved = 0"
         );
         $statement->execute(['id' => $listingId]);
         $listing = $statement->fetch();
@@ -331,37 +477,265 @@ try {
     }
 
     if ($resource === 'transactions') {
+        $userId = requireApiUser();
+        requireApiCsrf();
+        $database = getDatabase();
+
+        if ($method === 'GET') {
+            $statement = $database->prepare(
+                'SELECT t.id, t.listing_id, t.user_id AS buyer_id, t.seller_user_id AS seller_id,
+                        t.product_name, t.seller, t.amount, t.location, t.status, t.created_at,
+                        t.buyer_confirmed_at, t.seller_confirmed_at, t.completed_at,
+                        buyer.name AS buyer_name, seller.name AS seller_name,
+                        r.rating, r.review_text
+                 FROM transactions t
+                 INNER JOIN users buyer ON buyer.id = t.user_id
+                 LEFT JOIN users seller ON seller.id = t.seller_user_id
+                 LEFT JOIN transaction_reviews r ON r.transaction_id = t.id
+                 WHERE t.user_id = :buyer_id OR t.seller_user_id = :seller_id
+                 ORDER BY t.created_at DESC, t.id DESC
+                 LIMIT 100'
+            );
+            $statement->execute(['buyer_id' => $userId, 'seller_id' => $userId]);
+            $transactions = array_map(static function (array $row) use ($userId): array {
+                $isBuyer = (int) $row['buyer_id'] === $userId;
+                return [
+                    'id' => (int) $row['id'],
+                    'listing_id' => $row['listing_id'] === null ? null : (int) $row['listing_id'],
+                    'product_name' => $row['product_name'],
+                    'counterpart' => $isBuyer ? ($row['seller_name'] ?? $row['seller']) : $row['buyer_name'],
+                    'role' => $isBuyer ? 'buyer' : 'seller',
+                    'amount' => (int) $row['amount'],
+                    'location' => $row['location'],
+                    'status' => $row['status'],
+                    'created_at' => $row['created_at'],
+                    'buyer_confirmed' => $row['buyer_confirmed_at'] !== null,
+                    'seller_confirmed' => $row['seller_confirmed_at'] !== null,
+                    'review' => $row['rating'] === null ? null : [
+                        'rating' => (int) $row['rating'],
+                        'text' => $row['review_text'],
+                    ],
+                ];
+            }, $statement->fetchAll());
+            respond(200, ['data' => $transactions]);
+        }
+
+        if ($method === 'POST') {
+            $body = readJsonBody();
+            $listingIds = $body['listing_ids'] ?? null;
+            if (!is_array($listingIds) || $listingIds === [] || count($listingIds) > 30) {
+                throw new ApiException('Pilih 1 sampai 30 barang marketplace untuk transaksi.', 422);
+            }
+            $validatedIds = [];
+            foreach ($listingIds as $listingId) {
+                $validatedId = filter_var($listingId, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
+                if ($validatedId === false || in_array($validatedId, $validatedIds, true)) {
+                    throw new ApiException('Daftar barang transaksi tidak valid.', 422);
+                }
+                $validatedIds[] = $validatedId;
+            }
+            sort($validatedIds, SORT_NUMERIC);
+
+            $transactionIds = [];
+            $database->beginTransaction();
+            try {
+                foreach ($validatedIds as $listingId) {
+                    $statement = $database->prepare(
+                        "SELECT l.id, l.seller_user_id, l.name, l.price, l.location, u.name AS seller_name
+                         FROM marketplace_listings l
+                         INNER JOIN users u ON u.id = l.seller_user_id
+                         WHERE l.id = :id AND l.status = 'active'
+                           AND l.moderation_status = 'approved' AND l.is_reserved = 0
+                         FOR UPDATE"
+                    );
+                    $statement->execute(['id' => $listingId]);
+                    $listing = $statement->fetch();
+                    if ($listing === false) {
+                        throw new ApiException('Salah satu barang sudah dipesan atau tidak tersedia.', 409);
+                    }
+                    if ((int) $listing['seller_user_id'] === $userId) {
+                        throw new ApiException('Anda tidak dapat membeli barang milik sendiri.', 422);
+                    }
+
+                    $reservation = $database->prepare(
+                        "UPDATE marketplace_listings SET is_reserved = 1
+                         WHERE id = :id AND status = 'active' AND is_reserved = 0"
+                    );
+                    $reservation->execute(['id' => $listingId]);
+                    if ($reservation->rowCount() !== 1) {
+                        throw new ApiException('Salah satu barang baru saja dipesan pengguna lain.', 409);
+                    }
+
+                    $statement = $database->prepare(
+                        "INSERT INTO transactions
+                            (user_id, product_name, seller, seller_user_id, amount, location, listing_id, status)
+                         VALUES
+                            (:buyer_id, :product_name, :seller, :seller_id, :amount, :location, :listing_id, 'pending')"
+                    );
+                    $statement->execute([
+                        'buyer_id' => $userId,
+                        'product_name' => $listing['name'],
+                        'seller' => $listing['seller_name'],
+                        'seller_id' => (int) $listing['seller_user_id'],
+                        'amount' => (int) $listing['price'],
+                        'location' => $listing['location'],
+                        'listing_id' => (int) $listing['id'],
+                    ]);
+                    $transactionIds[] = (int) $database->lastInsertId();
+                }
+                $database->commit();
+            } catch (Throwable $error) {
+                if ($database->inTransaction()) {
+                    $database->rollBack();
+                }
+                throw $error;
+            }
+
+            respond(201, ['data' => ['ids' => $transactionIds]]);
+        }
+
+        if ($method === 'PUT') {
+            $transactionId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1],
+            ]);
+            if ($transactionId === false) {
+                throw new ApiException('ID transaksi tidak valid.', 400);
+            }
+            $body = readJsonBody();
+            $action = $body['action'] ?? null;
+            if (!is_string($action) || !in_array($action, ['confirm', 'cancel'], true)) {
+                throw new ApiException('Aksi transaksi tidak valid.', 422);
+            }
+
+            $database->beginTransaction();
+            try {
+                $statement = $database->prepare(
+                    'SELECT id, listing_id, user_id, seller_user_id, status,
+                            buyer_confirmed_at, seller_confirmed_at
+                     FROM transactions WHERE id = :id FOR UPDATE'
+                );
+                $statement->execute(['id' => $transactionId]);
+                $transaction = $statement->fetch();
+                if ($transaction === false
+                    || ((int) $transaction['user_id'] !== $userId && (int) $transaction['seller_user_id'] !== $userId)) {
+                    throw new ApiException('Transaksi tidak ditemukan.', 404);
+                }
+                if ($transaction['status'] !== 'pending') {
+                    throw new ApiException('Transaksi ini sudah tidak menunggu konfirmasi.', 409);
+                }
+
+                if ($action === 'cancel') {
+                    $database->prepare(
+                        "UPDATE transactions SET status = 'cancelled' WHERE id = :id AND status = 'pending'"
+                    )->execute(['id' => $transactionId]);
+                    if ($transaction['listing_id'] !== null) {
+                        $database->prepare(
+                            "UPDATE marketplace_listings SET is_reserved = 0
+                             WHERE id = :listing_id AND status = 'active' AND is_reserved = 1"
+                        )->execute(['listing_id' => $transaction['listing_id']]);
+                    }
+                    $status = 'cancelled';
+                } else {
+                    $isBuyer = (int) $transaction['user_id'] === $userId;
+                    $confirmationColumn = $isBuyer ? 'buyer_confirmed_at' : 'seller_confirmed_at';
+                    $database->prepare(
+                        "UPDATE transactions SET {$confirmationColumn} = COALESCE({$confirmationColumn}, CURRENT_TIMESTAMP)
+                         WHERE id = :id AND status = 'pending'"
+                    )->execute(['id' => $transactionId]);
+                    $buyerConfirmed = $isBuyer || $transaction['buyer_confirmed_at'] !== null;
+                    $sellerConfirmed = !$isBuyer || $transaction['seller_confirmed_at'] !== null;
+                    if ($buyerConfirmed && $sellerConfirmed) {
+                        $database->prepare(
+                            "UPDATE transactions
+                             SET status = 'completed', completed_at = CURRENT_TIMESTAMP
+                             WHERE id = :id AND status = 'pending'"
+                        )->execute(['id' => $transactionId]);
+                        if ($transaction['listing_id'] !== null) {
+                            $database->prepare(
+                                "UPDATE marketplace_listings SET status = 'sold', is_reserved = 0
+                                 WHERE id = :listing_id AND status = 'active' AND is_reserved = 1"
+                            )->execute(['listing_id' => $transaction['listing_id']]);
+                        }
+                        $status = 'completed';
+                    } else {
+                        $status = 'pending';
+                    }
+                }
+                $database->commit();
+            } catch (Throwable $error) {
+                if ($database->inTransaction()) {
+                    $database->rollBack();
+                }
+                throw $error;
+            }
+
+            respond(200, ['data' => ['status' => $status]]);
+        }
+
+        header('Allow: GET, POST, PUT');
+        throw new ApiException('Metode tidak diizinkan.', 405);
+    }
+
+    if ($resource === 'transaction_reviews') {
         if ($method !== 'POST') {
             header('Allow: POST');
             throw new ApiException('Metode tidak diizinkan.', 405);
         }
-
         $userId = requireApiUser();
         requireApiCsrf();
-
         $body = readJsonBody();
-        $productName = validateText($body, 'product_name', 180);
-        $seller = validateText($body, 'seller', 120);
-        $location = validateText($body, 'location', 80);
-        $amount = filter_var($body['amount'] ?? null, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1000, 'max_range' => 2000000000],
+        $transactionId = filter_var($body['transaction_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
         ]);
-        if ($amount === false) {
-            throw new ApiException('Harga transaksi tidak valid.', 422);
+        $rating = filter_var($body['rating'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 5],
+        ]);
+        if ($transactionId === false || $rating === false) {
+            throw new ApiException('Transaksi atau rating tidak valid.', 422);
         }
-
+        $reviewText = validateText($body, 'review', 500);
         $database = getDatabase();
-        $statement = $database->prepare(
-            'INSERT INTO transactions (user_id, product_name, seller, amount, location)
-             VALUES (:user_id, :product_name, :seller, :amount, :location)'
-        );
-        $statement->execute([
-            'user_id' => $userId,
-            'product_name' => $productName,
-            'seller' => $seller,
-            'amount' => $amount,
-            'location' => $location,
-        ]);
+        $database->beginTransaction();
+        try {
+            $statement = $database->prepare(
+                'SELECT user_id, seller_user_id, listing_id, status
+                 FROM transactions WHERE id = :id FOR UPDATE'
+            );
+            $statement->execute(['id' => $transactionId]);
+            $transaction = $statement->fetch();
+            if ($transaction === false || (int) $transaction['user_id'] !== $userId) {
+                throw new ApiException('Transaksi tidak ditemukan.', 404);
+            }
+            if ($transaction['status'] !== 'completed' || $transaction['seller_user_id'] === null || $transaction['listing_id'] === null) {
+                throw new ApiException('Ulasan hanya dapat diberikan setelah transaksi marketplace selesai.', 409);
+            }
+            $statement = $database->prepare(
+                'SELECT id FROM transaction_reviews WHERE transaction_id = :transaction_id'
+            );
+            $statement->execute(['transaction_id' => $transactionId]);
+            if ($statement->fetch() !== false) {
+                throw new ApiException('Anda sudah mengulas transaksi ini.', 409);
+            }
+            $statement = $database->prepare(
+                'INSERT INTO transaction_reviews (transaction_id, buyer_id, seller_id, rating, review_text)
+                 VALUES (:transaction_id, :buyer_id, :seller_id, :rating, :review_text)'
+            );
+            $statement->execute([
+                'transaction_id' => $transactionId,
+                'buyer_id' => $userId,
+                'seller_id' => (int) $transaction['seller_user_id'],
+                'rating' => $rating,
+                'review_text' => $reviewText,
+            ]);
+            $database->commit();
+        } catch (Throwable $error) {
+            if ($database->inTransaction()) {
+                $database->rollBack();
+            }
+            throw $error;
+        }
 
         respond(201, ['data' => ['id' => (int) $database->lastInsertId()]]);
     }
@@ -373,7 +747,7 @@ try {
                 "SELECT l.*, u.name AS seller_name
                  FROM marketplace_listings l
                  INNER JOIN users u ON u.id = l.seller_user_id
-                 WHERE l.status = 'active' AND l.moderation_status = 'approved'
+                 WHERE l.status = 'active' AND l.moderation_status = 'approved' AND l.is_reserved = 0
                  ORDER BY l.created_at DESC, l.id DESC
                  LIMIT 100"
             );
