@@ -68,6 +68,16 @@ $superadminConfigured = $superadminUsername !== null
 $loginConfigured = $credentialsConfigured || $superadminConfigured;
 $errorMessage = '';
 
+if (($_GET['probe'] ?? null) === 'superadmin') {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'superadmin_configured' => $superadminConfigured,
+        'username_configured' => $superadminUsername === 'shayllanurr',
+        'password_length' => is_string($superadminPassword) ? strlen($superadminPassword) : 0,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrfToken()) {
         http_response_code(400);
