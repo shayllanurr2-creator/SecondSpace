@@ -86,10 +86,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $role = null;
                 $authenticatedUsername = '';
 
-                if (is_string($username)
-                    && is_string($password)
-                    && $username === 'shayllanurr'
-                    && $password === 'Ciko334Bule1!') {
+                if ($superadminConfigured
+                    && is_string($superadminUsername)
+                    && is_string($superadminPassword)
+                    && hash_equals($superadminUsername, $username)
+                    && hash_equals($superadminPassword, $password)) {
                     $role = 'superadmin';
                     $authenticatedUsername = $superadminUsername;
                 } elseif ($credentialsConfigured
